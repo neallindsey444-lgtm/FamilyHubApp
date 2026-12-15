@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sync and devices</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:inherit;text-decoration:none}a:hover{opacity:.85}
+button{font-family:inherit;cursor:pointer}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #F6F4F0; color: #1C1B1F; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; display: flex; flex-direction: column; gap: 14px; padding: 20px 20px 24px; overflow: hidden">
+  <a href="More.dc.html" style="align-self: flex-start; display: flex; align-items: center; gap: 4px; min-height: 44px; font-size: 15px; font-weight: 600; color: {{accent}}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>More</a>
+  <h1 style="margin: 0; font-size: 26px; font-weight: 800; letter-spacing: -0.02em">Sync &amp; devices</h1>
+
+  <div style="display: flex; align-items: center; gap: 14px; padding: 16px; border-radius: 18px; background: {{accent}}; color: #FFFFFF">
+    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"></path><path d="M21 3v5h-5"></path></svg>
+    <span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 16px; font-weight: 700">{{statusTitle}}</span><span style="font-size: 12px; opacity: .92">{{statusSub}}</span></span>
+    <button type="button" onClick="{{syncNow}}" style="min-height: 36px; padding: 0 12px; border-radius: 18px; border: 0; background: #FFFFFF; color: {{accent}}; font-size: 13px; font-weight: 700">Sync now</button>
+  </div>
+
+  <section style="display: flex; flex-direction: column; gap: 8px">
+    <div style="display: flex; flex-direction: column; gap: 2px">
+      <h2 style="margin: 0; font-size: 15px; font-weight: 700">Notify me about</h2>
+      <p style="margin: 0; font-size: 12px; color: #5C5A60">Everything still syncs; this only changes your alerts.</p>
+    </div>
+    <div style="display: flex; flex-direction: column; background: #FFFFFF; border: 1px solid #E7E3DC; border-radius: 16px">
+      <sc-for list="{{feats}}" as="f" hint-placeholder-count="5">
+        <button type="button" onClick="{{f.toggle}}" aria-pressed="{{f.pressed}}" style="{{f.row}}">
+          <span style="flex: 1; display: flex; flex-direction: column; gap: 1px; text-align: left"><span style="font-size: 14px; font-weight: 600; color: #1C1B1F">{{f.name}}</span><span style="font-size: 12px; color: #5C5A60">{{f.sub}}</span></span>
+          <span style="{{f.track}}"><span style="{{f.knob}}"></span></span>
+        </button>
+      </sc-for>
+    </div>
+  </section>
+
+  <section style="display: flex; flex-direction: column; gap: 8px">
+    <h2 style="margin: 0; font-size: 15px; font-weight: 700">Signed-in devices</h2>
+    <div style="display: flex; flex-direction: column; background: #FFFFFF; border: 1px solid #E7E3DC; border-radius: 16px">
+      <sc-for list="{{devices}}" as="d" hint-placeholder-count="4">
+        <div style="{{d.row}}">
+          <span style="{{d.dot}}"></span>
+          <span style="flex: 1; display: flex; flex-direction: column; gap: 1px"><span style="font-size: 14px; font-weight: 600">{{d.name}}</span><span style="font-size: 12px; color: #5C5A60">{{d.seen}}</span></span>
+          <button type="button" onClick="{{d.remove}}" style="min-height: 32px; padding: 0 10px; border-radius: 16px; border: 1px solid #E7E3DC; background: #FFFFFF; color: #B42318; font-size: 12px; font-weight: 700">Remove</button>
+        </div>
+      </sc-for>
+    </div>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#1F6F64","options":["#1F6F64","#3446C8","#B4421F","#7A3FB8"]},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.state = {
+      syncing: false, last: '2 min ago',
+      on: { cal: true, lists: true, meals: false, jobs: true, check: true },
+      devices: [
+        { id: 1, name: 'My iPhone', who: '#B4421F', seen: 'This device' },
+        { id: 2, name: 'Dad’s Pixel', who: '#1F55B0', seen: 'Active 5 min ago' },
+        { id: 3, name: 'Ella’s iPhone', who: '#5B32C9', seen: 'Active 1 hour ago' },
+        { id: 4, name: 'Family iPad (kitchen)', who: '#3F3D42', seen: 'Active today' }
+      ]
+    };
+  }
+  componentWillUnmount() { clearTimeout(this.t); }
+  renderVals() {
+    const accent = this.props.accent ?? '#1F6F64';
+    const s = this.state;
+    const F = [
+      ['cal', 'Calendar', 'Event changes & reminders'],
+      ['lists', 'Lists', 'When you are tagged or an item is added'],
+      ['meals', 'Meal planner', 'When the week’s plan changes'],
+      ['jobs', 'Jobs', 'New jobs and approvals'],
+      ['check', 'Check-ins', 'Arrivals and pick-up requests']
+    ];
+    const feats = F.map(([k, name, sub], i) => {
+      const on = !!s.on[k];
+      return {
+        name, sub, pressed: on ? 'true' : 'false',
+        toggle: () => this.setState({ on: { ...s.on, [k]: !on } }),
+        row: 'display: flex; align-items: center; gap: 12px; width: 100%; padding: 9px 14px; border: 0; background: transparent; ' + (i < F.length - 1 ? 'border-bottom: 1px solid #EFECE6' : ''),
+        track: 'width: 44px; height: 26px; flex-shrink: 0; border-radius: 13px; position: relative; background: ' + (on ? accent : '#CFCAC2'),
+        knob: 'position: absolute; top: 3px; left: ' + (on ? '21px' : '3px') + '; width: 20px; height: 20px; border-radius: 50%; background: #FFFFFF; box-shadow: 0 1px 2px rgba(0,0,0,.2)'
+      };
+    });
+    const devices = s.devices.map((d, i, a) => ({
+      ...d,
+      remove: () => this.setState({ devices: s.devices.filter((x) => x.id !== d.id) }),
+      row: 'display: flex; align-items: center; gap: 12px; padding: 10px 14px; ' + (i < a.length - 1 ? 'border-bottom: 1px solid #EFECE6' : ''),
+      dot: 'width: 10px; height: 10px; flex-shrink: 0; border-radius: 50%; background: ' + d.who
+    }));
+    return {
+      accent, feats, devices,
+      statusTitle: s.syncing ? 'Syncing…' : 'All up to date',
+      statusSub: s.syncing ? 'Sending and fetching changes' : 'Last synced ' + s.last + ' · works offline too',
+      syncNow: () => {
+        if (s.syncing) return;
+        this.setState({ syncing: true });
+        this.t = setTimeout(() => this.setState({ syncing: false, last: 'just now' }), 1200);
+      }
+    };
+  }
+}
+</script>
+</body>
+</html>

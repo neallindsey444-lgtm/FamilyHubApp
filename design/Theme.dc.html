@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Family and theme settings</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:inherit;text-decoration:none}a:hover{opacity:.85}
+button{font-family:inherit;cursor:pointer}
+</style>
+</helmet>
+<div style="{{root}}">
+  <div style="flex: 1; display: flex; flex-direction: column; gap: 14px; padding: 24px 20px 12px; overflow: hidden">
+    <h1 style="margin: 0; font-size: 30px; font-weight: 800; letter-spacing: -0.02em">Family</h1>
+
+    <section style="display: flex; flex-direction: column; gap: 10px">
+      <div style="display: flex; justify-content: space-between; align-items: center">
+        <h2 style="margin: 0; font-size: 15px; font-weight: 700">The Family group</h2>
+        <span style="{{chip}}">Invite</span>
+      </div>
+      <div style="{{card}}">
+        <sc-for list="{{members}}" as="m" hint-placeholder-count="4">
+          <div style="{{m.row}}">
+            <span style="{{m.avatar}}">{{m.initial}}</span>
+            <span style="flex: 1; font-size: 14px; font-weight: 600">{{m.name}}</span>
+            <span style="{{m.roleStyle}}">{{m.role}}</span>
+          </div>
+        </sc-for>
+      </div>
+    </section>
+
+    <section style="display: flex; flex-direction: column; gap: 10px">
+      <h2 style="margin: 0; font-size: 15px; font-weight: 700">My theme</h2>
+      <div style="{{card}}; padding: 14px; gap: 14px">
+        <div style="display: flex; flex-direction: column; gap: 8px">
+          <span style="{{label}}">Accent colour</span>
+          <div style="display: flex; gap: 10px; flex-wrap: wrap">
+            <sc-for list="{{swatches}}" as="s" hint-placeholder-count="6">
+              <button type="button" onClick="{{s.pick}}" aria-label="{{s.label}}" aria-pressed="{{s.pressed}}" style="{{s.style}}"></button>
+            </sc-for>
+          </div>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 8px">
+          <span style="{{label}}">Appearance</span>
+          <div style="{{seg}}">
+            <sc-for list="{{modes}}" as="o" hint-placeholder-count="3">
+              <button type="button" onClick="{{o.pick}}" aria-pressed="{{o.pressed}}" style="{{o.style}}">{{o.label}}</button>
+            </sc-for>
+          </div>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 8px">
+          <span style="{{label}}">Text size</span>
+          <div style="{{seg}}">
+            <sc-for list="{{sizes}}" as="o" hint-placeholder-count="3">
+              <button type="button" onClick="{{o.pick}}" aria-pressed="{{o.pressed}}" style="{{o.style}}">{{o.label}}</button>
+            </sc-for>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div style="{{preview}}">
+      <span style="font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; opacity: .9">Preview</span>
+      <span style="{{previewTitle}}">Grace — swimming lesson</span>
+      <span style="font-size: 13px; opacity: .92">Only you see your theme; the family sees the same events.</span>
+    </div>
+  </div>
+
+  <nav style="{{nav}}" aria-label="Main">
+    <a href="Main.dc.html" style="{{navItem}}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"></path></svg>Today</a>
+    <a href="Calendar.dc.html" style="{{navItem}}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"></rect><path d="M16 2v4M8 2v4M3 10h18"></path></svg>Calendar</a>
+    <a href="Lists.dc.html" style="{{navItem}}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path><path d="M3 6h18M16 10a4 4 0 0 1-8 0"></path></svg>Lists</a>
+    <a href="More.dc.html" style="{{navActive}}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="3" width="7" height="7" rx="1.5"></rect><rect x="3" y="14" width="7" height="7" rx="1.5"></rect><rect x="14" y="14" width="7" height="7" rx="1.5"></rect></svg>More</a>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#1F6F64","options":["#1F6F64","#3446C8","#B4421F","#7A3FB8"]},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { accent: null, mode: 'Light', size: 'Default' }; }
+  renderVals() {
+    const s = this.state;
+    const accent = s.accent ?? this.props.accent ?? '#1F6F64';
+    const dark = s.mode === 'Dark';
+    const T = dark
+      ? { bg: '#141316', surf: '#1F1E22', line: '#2E2C32', ink: '#F2F0EC', sub: '#A9A5AE', seg: '#2A282E' }
+      : { bg: '#F6F4F0', surf: '#FFFFFF', line: '#E7E3DC', ink: '#1C1B1F', sub: '#5C5A60', seg: '#ECE9E3' };
+    const titleSize = { Small: '16px', Default: '19px', Large: '23px' }[s.size];
+    const members = [
+      { name: 'Me', initial: 'Me', role: 'Parent', c: '#B4421F', bg: '#FDE6DE' },
+      { name: 'Dad', initial: 'D', role: 'Parent', c: '#1F55B0', bg: '#E1ECFD' },
+      { name: 'Ella', initial: 'E', role: 'Member', c: '#5B32C9', bg: '#EDE7FE' },
+      { name: 'Grace', initial: 'G', role: 'Member', c: '#0B6B47', bg: '#DDF5EA' }
+    ].map((m, i, a) => ({
+      ...m,
+      row: 'display: flex; align-items: center; gap: 12px; padding: 7px 14px; ' + (i < a.length - 1 ? 'border-bottom: 1px solid ' + T.line : ''),
+      avatar: 'width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; background: ' + m.bg + '; color: ' + m.c,
+      roleStyle: 'font-size: 12px; font-weight: 600; color: ' + T.sub
+    }));
+    const palette = [['#1F6F64', 'Teal'], ['#3446C8', 'Indigo'], ['#B4421F', 'Terracotta'], ['#7A3FB8', 'Violet'], ['#B0306A', 'Raspberry'], ['#3F3D42', 'Graphite']];
+    const swatches = palette.map(([hex, label]) => {
+      const sel = hex.toLowerCase() === accent.toLowerCase();
+      return {
+        label, pressed: sel ? 'true' : 'false',
+        pick: () => this.setState({ accent: hex }),
+        style: 'width: 44px; height: 44px; border-radius: 50%; padding: 0; background: ' + hex + '; border: 3px solid ' + (sel ? T.surf : 'transparent') + '; box-shadow: ' + (sel ? '0 0 0 2px ' + hex : 'none')
+      };
+    });
+    const segBtn = (cur, key) => (label) => {
+      const sel = label === cur;
+      return {
+        label, pressed: sel ? 'true' : 'false',
+        pick: () => this.setState({ [key]: label }),
+        style: 'flex: 1; min-height: 36px; border: 0; border-radius: 10px; font-size: 13px; font-weight: 600; background: ' + (sel ? T.surf : 'transparent') + '; color: ' + (sel ? T.ink : T.sub) + '; box-shadow: ' + (sel ? '0 1px 3px rgba(0,0,0,.12)' : 'none')
+      };
+    };
+    return {
+      members, swatches,
+      modes: ['Light', 'Dark', 'Auto'].map(segBtn(s.mode, 'mode')),
+      sizes: ['Small', 'Default', 'Large'].map(segBtn(s.size, 'size')),
+      root: 'width: 390px; height: 844px; box-sizing: border-box; display: flex; flex-direction: column; overflow: hidden; font-family: \'Plus Jakarta Sans\', system-ui, sans-serif; background: ' + T.bg + '; color: ' + T.ink,
+      card: 'display: flex; flex-direction: column; border-radius: 16px; background: ' + T.surf + '; border: 1px solid ' + T.line,
+      chip: 'padding: 6px 12px; border-radius: 14px; font-size: 13px; font-weight: 700; color: ' + (dark ? '#FFFFFF' : accent) + '; border: 1.5px solid ' + accent,
+      label: 'font-size: 12px; font-weight: 700; color: ' + T.sub,
+      seg: 'display: flex; gap: 4px; padding: 4px; border-radius: 12px; background: ' + T.seg,
+      preview: 'display: flex; flex-direction: column; gap: 6px; padding: 16px; border-radius: 18px; color: #FFFFFF; background: ' + accent,
+      previewTitle: 'font-weight: 700; font-size: ' + titleSize,
+      nav: 'height: 84px; flex-shrink: 0; box-sizing: border-box; padding: 10px 12px 22px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); background: ' + T.surf + '; border-top: 1px solid ' + T.line,
+      navItem: 'display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 11px; font-weight: 600; color: ' + T.sub,
+      navActive: 'display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 11px; font-weight: 700; color: ' + (dark ? T.ink : accent)
+    };
+  }
+}
+</script>
+</body>
+</html>

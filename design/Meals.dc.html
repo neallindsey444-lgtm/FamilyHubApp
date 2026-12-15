@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Meal planner</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:inherit;text-decoration:none}a:hover{opacity:.85}
+button{font-family:inherit;cursor:pointer}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #F6F4F0; color: #1C1B1F; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; display: flex; flex-direction: column; gap: 14px; padding: 20px 20px 24px; overflow: hidden">
+  <div style="display: flex; align-items: center; justify-content: space-between">
+    <a href="More.dc.html" style="display: flex; align-items: center; gap: 4px; min-height: 44px; font-size: 15px; font-weight: 600; color: {{accent}}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>More</a>
+    <span style="font-size: 13px; font-weight: 600; color: #5C5A60">Week of 14 Dec</span>
+  </div>
+  <div style="display: flex; flex-direction: column; gap: 4px">
+    <h1 style="margin: 0; font-size: 26px; font-weight: 800; letter-spacing: -0.02em">Meal planner</h1>
+    <p style="margin: 0; font-size: 13px; color: #5C5A60">Tap a day to see what it needs from the shops.</p>
+  </div>
+
+  <div style="display: flex; flex-direction: column; background: #FFFFFF; border: 1px solid #E7E3DC; border-radius: 16px; overflow: hidden">
+    <sc-for list="{{days}}" as="d" hint-placeholder-count="7">
+      <button type="button" onClick="{{d.pick}}" aria-pressed="{{d.pressed}}" style="{{d.row}}">
+        <span style="width: 34px; font-size: 12px; font-weight: 700; color: #5C5A60; text-align: left">{{d.dow}}</span>
+        <span style="flex: 1; font-size: 14px; font-weight: 600; text-align: left; color: #1C1B1F">{{d.meal}}</span>
+        <span style="{{d.cook}}">{{d.cookName}}</span>
+      </button>
+    </sc-for>
+  </div>
+
+  <section style="display: flex; flex-direction: column; gap: 10px; padding: 14px; border-radius: 18px; background: #FFFFFF; border: 1px solid #E7E3DC">
+    <div style="display: flex; justify-content: space-between; align-items: baseline">
+      <h2 style="margin: 0; font-size: 15px; font-weight: 700">{{selMeal}}</h2>
+      <span style="font-size: 12px; color: #5C5A60">Serves 4</span>
+    </div>
+    <p style="margin: 0; font-size: 12px; color: #5C5A60">Tick what's already in the cupboard.</p>
+    <div style="display: flex; flex-direction: column; gap: 2px">
+      <sc-for list="{{ings}}" as="g" hint-placeholder-count="5">
+        <button type="button" onClick="{{g.toggle}}" aria-pressed="{{g.pressed}}" style="display: flex; align-items: center; gap: 10px; min-height: 36px; padding: 0; border: 0; background: transparent; text-align: left">
+          <span style="{{g.box}}"><sc-if value="{{g.have}}" hint-placeholder-val="{{ false }}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></sc-if></span>
+          <span style="flex: 1; font-size: 14px; color: #1C1B1F">{{g.name}}</span>
+          <span style="font-size: 12px; font-weight: 600; color: #5C5A60">{{g.state}}</span>
+        </button>
+      </sc-for>
+    </div>
+    <button type="button" onClick="{{send}}" style="{{sendStyle}}">{{sendLabel}}</button>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#1F6F64","options":["#1F6F64","#3446C8","#B4421F","#7A3FB8"]},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.state = {
+      day: 1, sent: {},
+      have: { 'Olive oil': true, 'Onion': true, 'Rice': true, 'Soy sauce': true }
+    };
+  }
+  renderVals() {
+    const accent = this.props.accent ?? '#1F6F64';
+    const C = {
+      me: ['Me', '#B4421F', '#FDE6DE'], dad: ['Dad', '#1F55B0', '#E1ECFD'],
+      ella: ['Ella', '#5B32C9', '#EDE7FE'], grace: ['Grace', '#0B6B47', '#DDF5EA']
+    };
+    const W = [
+      ['Mon', 'Fish pie', 'me', ['White fish', 'Potatoes', 'Milk', 'Peas', 'Onion']],
+      ['Tue', 'Spaghetti bolognese', 'dad', ['Beef mince', 'Spaghetti', 'Chopped tomatoes', 'Onion', 'Olive oil']],
+      ['Wed', 'Chicken stir-fry', 'me', ['Chicken thighs', 'Noodles', 'Peppers', 'Soy sauce']],
+      ['Thu', 'Cheese & leek tart', 'ella', ['Puff pastry', 'Leeks', 'Mature cheddar', 'Eggs']],
+      ['Fri', 'Homemade pizza', 'grace', ['Pizza bases', 'Mozzarella', 'Passata', 'Ham']],
+      ['Sat', 'Chilli con carne', 'dad', ['Beef mince', 'Kidney beans', 'Rice', 'Onion']],
+      ['Sun', 'Roast chicken', 'me', ['Whole chicken', 'Potatoes', 'Carrots', 'Gravy granules']]
+    ];
+    const s = this.state;
+    const days = W.map(([dow, meal, cook], i) => {
+      const sel = i === s.day;
+      return {
+        dow, meal, cookName: C[cook][0], pressed: sel ? 'true' : 'false',
+        pick: () => this.setState({ day: i }),
+        row: 'display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; padding: 0 14px; border: 0; background: ' + (sel ? '#EEF6F4' : 'transparent') + '; box-shadow: inset 4px 0 0 ' + (sel ? accent : 'transparent') + '; ' + (i < 6 ? 'border-bottom: 1px solid #EFECE6' : ''),
+        cook: 'padding: 3px 8px; border-radius: 8px; font-size: 12px; font-weight: 700; background: ' + C[cook][2] + '; color: ' + C[cook][1]
+      };
+    });
+    const [, selMeal, , list] = W[s.day];
+    const sent = !!s.sent[s.day];
+    const ings = list.map((name) => {
+      const have = !!s.have[name];
+      return {
+        name, have, pressed: have ? 'true' : 'false',
+        state: have ? 'Got it' : (sent ? 'On Weekly shop' : 'Need'),
+        toggle: () => this.setState({ have: { ...s.have, [name]: !have } }),
+        box: 'width: 22px; height: 22px; flex-shrink: 0; border-radius: 7px; display: flex; align-items: center; justify-content: center; border: 2px solid ' + (have ? accent : '#BDB7AE') + '; background: ' + (have ? accent : '#FFFFFF')
+      };
+    });
+    const missing = ings.filter((g) => !g.have).length;
+    return {
+      accent, days, ings, selMeal,
+      send: () => { if (missing) this.setState({ sent: { ...s.sent, [s.day]: true } }); },
+      sendLabel: sent ? 'Added to Weekly shop ✓' : (missing ? 'Add ' + missing + ' missing to Weekly shop' : 'Nothing to buy'),
+      sendStyle: 'min-height: 46px; margin-top: 4px; border-radius: 14px; font-size: 14px; font-weight: 700; border: 1.5px solid ' + accent + '; background: ' + (sent ? '#FFFFFF' : accent) + '; color: ' + (sent ? accent : '#FFFFFF')
+    };
+  }
+}
+</script>
+</body>
+</html>
