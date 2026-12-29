@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "912406717318",
+    "project_id": "kinly-17caf",
+    "storage_bucket": "kinly-17caf.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:912406717318:android:48937eb7c0c226e5480207",
+        "android_client_info": {
+          "package_name": "app.kinly.family"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyArsPGDt_l5tfDHMuE6gF4xs9PVvebrYOE"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
