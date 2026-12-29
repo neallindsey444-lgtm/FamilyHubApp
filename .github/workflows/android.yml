@@ -19,10 +19,6 @@ jobs:
     timeout-minutes: 60
     env:
       CI: 1
-      # Optional: set these as repository variables to turn on family sync.
-      # (The anon key is meant to be public; never use the service_role key.)
-      EXPO_PUBLIC_SUPABASE_URL: ${{ vars.EXPO_PUBLIC_SUPABASE_URL }}
-      EXPO_PUBLIC_SUPABASE_ANON_KEY: ${{ vars.EXPO_PUBLIC_SUPABASE_ANON_KEY }}
     steps:
       - uses: actions/checkout@v4
 
@@ -71,6 +67,9 @@ jobs:
     timeout-minutes: 60
     env:
       CI: 1
+      # Blank, so this check runs in demo mode and never touches the family's data.
+      EXPO_PUBLIC_SUPABASE_URL: ''
+      EXPO_PUBLIC_SUPABASE_ANON_KEY: ''
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

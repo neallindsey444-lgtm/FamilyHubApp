@@ -17,7 +17,7 @@ Follow **SETUP.md** for the accounts.
 - Every push to `claude/family-hub-app` builds an installable Android app on GitHub Actions
   (`.github/workflows/android.yml`). It can also be started by hand from the Actions tab.
 - Download: https://github.com/neallindsey444-lgtm/FamilyHubApp/releases/tag/android-latest
-- It runs in demo mode until the Supabase repository variables are set (see the workflow file).
+- It connects to the family's Supabase project.
 
 ## Play Store readiness
 - New icon, splash screen and tagline; Play listing images in `store/`.
@@ -33,7 +33,7 @@ Follow **SETUP.md** for the accounts.
 ## Supabase (29 December 2026)
 - Project `uekkwemmndzouegjizsx` (London). All migrations are applied and tested there, and the `notify` function is deployed (with JWT checking off at the gateway; the function checks the caller itself).
 - Limited to one family: once it exists, others can only join by invite.
-- Waiting on: Gmail SMTP settings, then the email template with `{{ .Token }}`, then building the app with the project URL and publishable key.
+- Sign-in codes go out through Gmail SMTP. The installed app connects using `.env.production` (public values only); GitHub's virtual phone check stays in demo mode.
 
 ## Next steps when restarting
 1. Create a free Supabase project, run the SQL in `supabase/migrations/`, and put its URL and anon key in `.env` (see README).
