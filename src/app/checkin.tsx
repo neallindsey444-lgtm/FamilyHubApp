@@ -40,7 +40,7 @@ export default function CheckInScreen() {
       <TopBar backLabel="More" />
       <View style={{ gap: 4 }}>
         <Txt variant="heading" accessibilityRole="header">Check-in</Txt>
-        <Txt variant="small">Let the family know where you are. Nothing is shared until you tap, and the app never tracks your location.</Txt>
+        <Txt variant="small">Let the family know where you are. Nothing is shared until you tap. To show where you are on a map, use Live map instead.</Txt>
       </View>
 
       <Card style={{ gap: 12 }}>

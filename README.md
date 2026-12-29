@@ -32,6 +32,8 @@ A QR code appears. On an iPhone, scan it with the Camera app; on Android, scan i
 
 Expo Go must support the same Expo SDK as the project (SDK 58). If Expo Go says the project is incompatible, update Expo Go.
 
+> The Live map uses a map component that Expo Go doesn’t include. Use the Android install file (see STATUS.md) to try the full app.
+
 ## Connect your family (Supabase)
 
 1. **Create a project** at [supabase.com](https://supabase.com) (the free plan is plenty). Choose a region near you and a strong database password.

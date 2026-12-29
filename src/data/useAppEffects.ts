@@ -3,6 +3,7 @@
 import { useEffect } from 'react';
 import { deviceLabel, getPushToken, rescheduleEventAlerts } from '../lib/alerts';
 import { newId, nowIso } from '../lib/id';
+import { useLiveLocationUpkeep } from './liveLocation';
 import { useSession } from './session';
 import { useStore } from './store';
 import { startSync } from './sync';
@@ -13,6 +14,8 @@ export function useAppEffects() {
   const events = useStore((s) => s.events);
   const meId = useStore((s) => s.meId);
   const calendarAlerts = useStore((s) => s.settings.notify.calendar);
+
+  useLiveLocationUpkeep(status === 'ready' || status === 'demo');
 
   // Sync while signed in to a family.
   useEffect(() => {

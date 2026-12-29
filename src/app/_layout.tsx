@@ -42,6 +42,7 @@ function AppStack() {
           <Stack.Screen name="meals" />
           <Stack.Screen name="jobs" />
           <Stack.Screen name="checkin" />
+          <Stack.Screen name="map" />
           <Stack.Screen name="sync" />
           <Stack.Screen name="family" />
         </Stack.Protected>

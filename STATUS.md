@@ -24,6 +24,12 @@ Follow **SETUP.md** for the accounts.
 - In-app account deletion (`supabase/migrations/20261229000000_delete_account.sql`, tested) and `PRIVACY.md`.
 - `eas.json` build profiles; `app.config.js` adds Firebase's google-services.json when it's present.
 
+## Live map
+- `src/data/liveLocation.ts`, `src/app/map.tsx`, `src/components/FamilyMap.tsx` and `supabase/migrations/20261229120000_live_location.sql` (rules tested).
+- Each person turns sharing on for themselves; latest position only, no history. Set up for Android and iPhone.
+- Uses MapLibre and OpenFreeMap (free, no key). The map isn't available in Expo Go, so test with the Android install file.
+- Still to check once Supabase is connected: sharing between two real phones with the app closed. iPhone needs the Apple membership to test.
+
 ## Next steps when restarting
 1. Create a free Supabase project, run the SQL in `supabase/migrations/`, and put its URL and anon key in `.env` (see README).
 2. Set repository variables EXPO_PUBLIC_SUPABASE_URL and EXPO_PUBLIC_SUPABASE_ANON_KEY, then rebuild the Android app.

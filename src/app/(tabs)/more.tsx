@@ -2,6 +2,7 @@ import { router, type Href } from 'expo-router';
 import { View } from 'react-native';
 import { Card, Ionicons, Screen, Txt, type IconName } from '../../components/ui';
 import { useMemberMap } from '../../data/hooks';
+import { useLive } from '../../data/liveLocation';
 import { useStore } from '../../data/store';
 import { clockTime, timeAgo, todayKey } from '../../lib/dates';
 import { usePalette } from '../../theme/theme';
@@ -18,6 +19,7 @@ export default function More() {
   const sync = useStore((s) => s.sync);
   const mode = useStore((s) => s.mode);
   const meId = useStore((s) => s.meId);
+  const sharing = useLive((s) => s.sharing);
 
   const tonight = meals.find((m) => m.date === todayKey());
   const waiting = jobs.filter((j) => j.status === 'waiting').length;
@@ -38,6 +40,10 @@ export default function More() {
       sub: lastCheckIn
         ? `${byId[lastCheckIn.memberId]?.name ?? 'Someone'} ${KIND_TEXT[lastCheckIn.kind]} ${lastCheckIn.place} · ${clockTime(lastCheckIn.at)}`
         : 'Let the family know where you are',
+    },
+    {
+      href: '/map', icon: 'map-outline', color: '#B0306A', tint: '#FBE3EE', title: 'Live map',
+      sub: sharing ? `You’re sharing your location${sharing.until ? ` until ${clockTime(sharing.until)}` : ''}` : 'See who’s sharing where they are',
     },
     {
       href: '/sync', icon: 'sync-outline', color: '#5B32C9', tint: '#EDE7FE', title: 'Sync & devices',

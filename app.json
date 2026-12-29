@@ -52,7 +52,22 @@
             "backgroundColor": "#141316"
           }
         }
-      ]
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Kinly uses your location to show your family where you are on the map, only while you choose to share it.",
+          "locationAlwaysAndWhenInUsePermission": "Allow this so your family can still see where you are when Kinly is closed, only while you choose to share your location.",
+          "locationAlwaysPermission": "Allow this so your family can still see where you are when Kinly is closed, only while you choose to share your location.",
+          "motionUsagePermission": false,
+          "locationFullAccuracyPermission": false,
+          "isIosBackgroundLocationEnabled": true,
+          "isAndroidForegroundServiceEnabled": true,
+          "isAndroidBackgroundLocationEnabled": false,
+          "androidForegroundServiceIcon": "./assets/android-icon-monochrome.png"
+        }
+      ],
+      "@maplibre/maplibre-react-native"
     ],
     "experiments": {
       "typedRoutes": false

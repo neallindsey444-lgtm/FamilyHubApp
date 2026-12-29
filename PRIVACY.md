@@ -11,9 +11,19 @@ When you use Kinly with a family account, it stores:
 - **Your email address**, so you can sign in with a one-time code.
 - **Your name and colour** as they appear to your family.
 - **What you add**: events and reminders, shopping lists, items and messages, tags of family members, meals, jobs and points, and check-ins (a place name you pick or type, such as "School" or "Home", and the time).
+- **Your live location, only while you share it**: the latest position of your phone, how accurate it is and the time. See "Live location" below.
 - **Your phones**: a device name, whether notifications are muted, and a notification token so Kinly can send alerts to that phone.
 
-Kinly does **not** use your phone's GPS location, contacts, camera, microphone or photos.
+Kinly does **not** use your contacts, camera, microphone or photos.
+
+## Live location
+
+- It is **off** until you turn it on, on your own phone. Nobody else, including a parent, can turn it on for you from their phone.
+- You choose how long: 1 hour, 8 hours, or until you turn it off.
+- While it's on, Kinly sends your location to your family **even when the app is closed or not in use**. Android shows a notification the whole time; iPhone shows its location indicator.
+- Only your latest position is kept. Each new one replaces the last, and **no history is stored**.
+- When you stop, your position is wiped. When the time you chose runs out, or if your phone hasn't updated it for 24 hours, your family can no longer see it.
+- Check-ins are separate and don't use GPS: you pick or type a place name.
 
 ## Who can see it
 
@@ -22,6 +32,7 @@ Only the people in your family who have joined with an invite code from a parent
 ## Who processes it
 
 - **Supabase** stores the family's data and handles sign-in. Data is encrypted in transit.
+- **OpenFreeMap** supplies the map pictures. It receives your internet address and the area of map you're looking at, but not your name or anyone's position.
 - **Expo** and **Google Firebase Cloud Messaging** (Android) or **Apple Push Notification service** (iPhone) deliver notifications. They see the notification text and the phone's token, not the rest of your data.
 
 Your data is not sold, shared for advertising or used to train anything.

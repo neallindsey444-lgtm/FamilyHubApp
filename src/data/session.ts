@@ -2,6 +2,7 @@
 import type { Session } from '@supabase/supabase-js';
 import { create } from 'zustand';
 import { isSupabaseConfigured, supabase } from '../lib/supabase';
+import { clearLiveLocation, stopSharingForSignOut } from './liveLocation';
 import { useStore } from './store';
 
 export type AuthStatus = 'loading' | 'demo' | 'signedOut' | 'needsFamily' | 'ready';
@@ -68,6 +69,7 @@ export function startSession() {
   supabase.auth.onAuthStateChange((event, session) => {
     set({ session });
     if (event === 'SIGNED_OUT' || !session) {
+      if (event === 'SIGNED_OUT') clearLiveLocation().catch(() => {});
       set({ status: 'signedOut' });
     } else if (event === 'SIGNED_IN') {
       loadMembership(session);
@@ -128,6 +130,7 @@ export async function deleteAccount(): Promise<string | null> {
 
 export async function signOut() {
   if (!supabase) return;
+  await stopSharingForSignOut().catch(() => {});
   await supabase.auth.signOut();
   // Don't leave the family's data on a phone nobody is signed in to.
   useStore.getState().enterDemo();

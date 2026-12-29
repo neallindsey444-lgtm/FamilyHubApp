@@ -38,8 +38,9 @@ Needed so that, for example, tagging Dad in a shopping item pings Dad's phone.
 2. Google asks for ID verification. This can take a few days.
 3. Choose **Create app**: name **Kinly**, type **App**, **Free**.
 4. Go to **Testing → Internal testing → Testers**, create a list called `Family`, and add everyone's Google account email.
-5. Upload the `.aab` file Claude gives you to a new internal testing release. Google requires the first upload to be done by hand.
-6. Send the **opt-in link** to the family. They tap it, accept, and install Kinly from the Play Store. Updates then arrive automatically.
+5. If Google asks about the **location foreground service**, choose location sharing started by the user: family members choose to share their live location, and a notification shows while it's on.
+6. Upload the `.aab` file Claude gives you to a new internal testing release. Google requires the first upload to be done by hand.
+7. Send the **opt-in link** to the family. They tap it, accept, and install Kinly from the Play Store. Updates then arrive automatically.
 
 Store listing bits are ready in `store/`: the 512×512 icon and the 1024×500 banner. The privacy policy link is
 `https://github.com/neallindsey444-lgtm/FamilyHubApp/blob/claude/family-hub-app/PRIVACY.md`.
