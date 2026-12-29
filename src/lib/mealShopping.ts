@@ -26,7 +26,6 @@ export interface KnownMeal {
   ingredients: Ingredient[];
   /** From this family's own past meals, not the built-in book. */
   ours: boolean;
-  link?: string;
 }
 
 interface Entry {
@@ -49,7 +48,7 @@ function knownMeals(meals: Meal[]): Entry[] {
     if (same && m.ingredients.every((g) => g.qty === undefined)) continue;
     seen.add(key);
     const ingredients = m.ingredients.map((g) => ({ ...g, have: g.cupboard ?? false }));
-    out.push({ meal: { title: m.title, serves: m.serves || RECIPE_SERVES, ingredients, ours: true, link: m.link }, names: [key, ...(same && !replaced.has(same.r.title) ? same.names : [])] });
+    out.push({ meal: { title: m.title, serves: m.serves || RECIPE_SERVES, ingredients, ours: true }, names: [key, ...(same && !replaced.has(same.r.title) ? same.names : [])] });
     if (same) replaced.add(same.r.title);
   }
   for (const { r, names } of book) {

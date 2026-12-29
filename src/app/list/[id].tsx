@@ -3,7 +3,6 @@ import { useEffect, useMemo, useState } from 'react';
 import { Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Button, Card, Check, Chip, Empty, Field, Ionicons, MemberTag, TopBar, Txt, styles } from '../../components/ui';
-import { LinkText } from '../../components/LinkText';
 import { useMemberMap, useMembers } from '../../data/hooks';
 import { useStore } from '../../data/store';
 import { usePalette } from '../../theme/theme';
@@ -118,7 +117,7 @@ export default function ListScreen() {
                 </View>
                 {it.message ? (
                   <View style={{ padding: 10, borderRadius: 12, borderTopLeftRadius: 4, backgroundColor: p.segment }}>
-                    <LinkText text={it.message} />
+                    <Txt variant="small" color={p.ink}>{it.message}</Txt>
                   </View>
                 ) : null}
                 <View style={[styles.wrap, { alignItems: 'center', gap: 6 }]}>
@@ -159,7 +158,7 @@ export default function ListScreen() {
           <TextInput
             value={message}
             onChangeText={setMessage}
-            placeholder="Message or link (optional)"
+            placeholder="Message (optional), e.g. Needed by Thursday"
             placeholderTextColor={p.dark ? '#8A8690' : '#76737A'}
             accessibilityLabel="Message"
             style={{ minHeight: 44, borderWidth: 1, borderColor: p.line, borderRadius: 12, paddingHorizontal: 12, color: p.ink, backgroundColor: p.field, fontSize: 15 * p.scale }}

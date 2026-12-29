@@ -83,8 +83,6 @@ export interface Meal {
   cookId: string;
   serves: number;
   ingredients: Ingredient[];
-  /** A web page with the recipe. */
-  link?: string;
   /** The shopping list this meal's missing ingredients go on. */
   sentToListId: string | null;
   updatedAt: string;

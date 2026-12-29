@@ -4,7 +4,6 @@ import { Alert, Platform, Pressable, View } from 'react-native';
 import {
   Avatar, Button, Chip, Field, Ionicons, Rows, Screen, Section, ToggleRow, TopBar, Txt, styles,
 } from '../../components/ui';
-import { LinkButtons } from '../../components/LinkText';
 import { useMemberMap, useMembers } from '../../data/hooks';
 import { useStore } from '../../data/store';
 import { addDays, isValidTime, leadLabel, longDate, todayKey, timeAgo } from '../../lib/dates';
@@ -116,7 +115,6 @@ export default function EventScreen() {
 
       <Field label="Where (optional)" value={place} onChangeText={setPlace} placeholder="e.g. Leisure centre" />
       <Field label="Note (optional)" value={note} onChangeText={setNote} placeholder="e.g. Goggles are in the blue bag" multiline />
-      <LinkButtons text={note} />
 
       <Section title="Who gets an alert">
         <Txt variant="small">Their phones remind them, even offline.</Txt>

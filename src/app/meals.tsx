@@ -2,12 +2,10 @@ import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { Button, Card, Check, Chip, Field, Ionicons, MemberTag, Rows, Screen, Section, TopBar, Txt, styles } from '../components/ui';
-import { openLink } from '../components/LinkText';
 import { useMemberMap, useMembers } from '../data/hooks';
 import { useStore } from '../data/store';
 import { addDays, dayShort, longDate, shortDate, todayKey, weekDays } from '../lib/dates';
 import { newId } from '../lib/id';
-import { cleanLink, linkSite } from '../lib/links';
 import { findMeal, ingredientsToText, scaleIngredients, sameItemKey, suggestMeals, textToIngredients } from '../lib/mealShopping';
 import type { Ingredient } from '../data/types';
 import { usePalette } from '../theme/theme';
@@ -29,8 +27,6 @@ export default function Meals() {
   const [cookId, setCookId] = useState(meId);
   const [serves, setServes] = useState(4);
   const [ingredientText, setIngredientText] = useState('');
-  const [link, setLink] = useState('');
-  const [filledLink, setFilledLink] = useState('');
   /** What Kinly filled in, so choosing another meal can replace it (but never what was typed by hand). */
   const [filled, setFilled] = useState<{ text: string; base: Ingredient[]; serves: number; title: string; ours: boolean } | null>(null);
 
@@ -71,16 +67,8 @@ export default function Meals() {
     setIngredientText(text);
   };
 
-  const linkUrl = cleanLink(link);
-  const badLink = Boolean(link.trim()) && !linkUrl;
-
   const changeTitle = (t: string) => {
     setTitle(t);
-    if (!link.trim() || link === filledLink) {
-      const known = findMeal(t, meals)?.link ?? '';
-      setLink(known);
-      setFilledLink(known);
-    }
     fill(t, serves);
   };
 
@@ -95,8 +83,6 @@ export default function Meals() {
     const latest = [...meals].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))[0];
     setTitle(meal?.title ?? '');
     setCookId(meal?.cookId ?? meId);
-    setLink(meal?.link ?? '');
-    setFilledLink(meal?.link ?? '');
     setServes(meal?.serves ?? latest?.serves ?? (members.length > 1 ? members.length : 4));
     const text = ingredientsToText(meal?.ingredients ?? []);
     setIngredientText(text);
@@ -106,7 +92,7 @@ export default function Meals() {
   };
 
   const save = () => {
-    if (!title.trim() || badLink) return;
+    if (!title.trim()) return;
     // Remember which of these are cupboard staples, and what was ticked for this same meal.
     const sameMeal = meal?.title.trim().toLowerCase() === title.trim().toLowerCase();
     const known = [...(filled?.base ?? []), ...(sameMeal ? meal.ingredients : [])];
@@ -117,7 +103,6 @@ export default function Meals() {
       cookId,
       serves,
       ingredients: textToIngredients(ingredientText, known),
-      ...(linkUrl ? { link: linkUrl } : {}),
       sentToListId: meal?.sentToListId ?? null,
     });
     setEditing(false);
@@ -205,11 +190,9 @@ export default function Meals() {
                   ? 'This day has gone, so nothing will be added to the shopping list.'
                   : 'Anything you don’t already have goes on the shopping list when you save.'}
           </Txt>
-          <Field label="Recipe link (optional)" value={link} onChangeText={setLink} placeholder="Paste a web link" keyboardType="url" autoCapitalize="none" />
-          {badLink ? <Txt variant="small" color={p.warn}>That doesn’t look like a web link. Copy it again from the page, or clear it.</Txt> : null}
           <View style={{ flexDirection: 'row', gap: 10 }}>
             <Button label="Cancel" kind="outline" onPress={() => setEditing(false)} style={{ flex: 1 }} />
-            <Button label="Save" onPress={save} disabled={!title.trim() || badLink} style={{ flex: 1 }} />
+            <Button label="Save" onPress={save} disabled={!title.trim()} style={{ flex: 1 }} />
           </View>
           {meal ? <Button label="Clear this day" kind="quiet" onPress={() => { clearMeal(meal.id); setEditing(false); }} /> : null}
         </Card>
@@ -237,9 +220,6 @@ export default function Meals() {
               </Pressable>
             );
           })}
-          {meal.link && cleanLink(meal.link) ? (
-            <Button label={`Open recipe · ${linkSite(meal.link)}`} icon="open-outline" kind="outline" onPress={() => openLink(cleanLink(meal.link!)!)} />
-          ) : null}
           {sentList && onList ? (
             <Button label={`${onList} on ${sentList.title || 'the shopping list'}`} icon="bag-handle-outline" kind="outline" onPress={() => router.push(`/list/${sentList.id}`)} />
           ) : null}
