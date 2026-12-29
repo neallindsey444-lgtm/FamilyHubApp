@@ -26,6 +26,7 @@ export interface KnownMeal {
   ingredients: Ingredient[];
   /** From this family's own past meals, not the built-in book. */
   ours: boolean;
+  link?: string;
 }
 
 interface Entry {
@@ -37,17 +38,23 @@ interface Entry {
 function knownMeals(meals: Meal[]): Entry[] {
   const out: Entry[] = [];
   const seen = new Set<string>();
+  const book = RECIPES.map((r) => ({ r, names: [r.title, ...r.aliases].map(words) }));
+  const replaced = new Set<string>();
   for (const m of [...meals].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))) {
     const key = words(m.title);
     if (!key || seen.has(key) || !m.ingredients.length) continue;
+    // Their "Lasagne" also answers to "lasagna", in place of the built-in one.
+    const same = book.find((b) => b.names.includes(key));
+    // Meals planned before Kinly had amounts: its own recipe is more use.
+    if (same && m.ingredients.every((g) => g.qty === undefined)) continue;
     seen.add(key);
     const ingredients = m.ingredients.map((g) => ({ ...g, have: g.cupboard ?? false }));
-    out.push({ meal: { title: m.title, serves: m.serves || RECIPE_SERVES, ingredients, ours: true }, names: [key] });
+    out.push({ meal: { title: m.title, serves: m.serves || RECIPE_SERVES, ingredients, ours: true, link: m.link }, names: [key, ...(same && !replaced.has(same.r.title) ? same.names : [])] });
+    if (same) replaced.add(same.r.title);
   }
-  for (const r of RECIPES) {
-    const key = words(r.title);
-    const names = [key, ...r.aliases.map(words)];
-    out.push({ meal: { title: r.title, serves: RECIPE_SERVES, ingredients: r.ingredients, ours: false }, names: seen.has(key) ? names.slice(1) : names });
+  for (const { r, names } of book) {
+    if (replaced.has(r.title)) continue;
+    out.push({ meal: { title: r.title, serves: RECIPE_SERVES, ingredients: r.ingredients, ours: false }, names });
   }
   return out;
 }
@@ -57,7 +64,7 @@ export function findMeal(typed: string, meals: Meal[]): KnownMeal | null {
   const q = words(typed);
   if (q.length < 3) return null;
   const all = knownMeals(meals);
-  const exact = all.find((e) => e.names.includes(q));
+  const exact = all.find((e) => e.names[0] === q) ?? all.find((e) => e.names.includes(q));
   if (exact) return exact.meal;
   let best: KnownMeal | null = null;
   let bestDistance = Math.floor(q.length * 0.15) + 1;
