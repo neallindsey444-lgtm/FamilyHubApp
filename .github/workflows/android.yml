@@ -60,7 +60,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release view android-latest >/dev/null 2>&1 || \
-            gh release create android-latest --target "$GITHUB_SHA" --title "Family Hub for Android (latest)" \
+            gh release create android-latest --target "$GITHUB_SHA" --title "Kinly for Android (test version)" \
               --notes "Tap FamilyHub.apk below on an Android phone to download and install."
           gh release upload android-latest FamilyHub.apk --clobber
           gh release edit android-latest --notes "Tap FamilyHub.apk below on an Android phone to download and install. Built from ${GITHUB_SHA::7} on $(date -u +'%d %b %Y %H:%M') UTC."

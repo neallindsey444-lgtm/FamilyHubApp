@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { View } from 'react-native';
-import { Button, Card, Field, Ionicons, Screen, Txt } from '../components/ui';
+import { Image, View } from 'react-native';
+import { Button, Card, Field, Screen, Txt } from '../components/ui';
 import { sendCode, verifyCode } from '../data/session';
 import { usePalette } from '../theme/theme';
 
@@ -34,11 +34,10 @@ export default function SignIn() {
   return (
     <Screen edges={['top', 'bottom']}>
       <View style={{ alignItems: 'center', gap: 12, marginTop: 40 }}>
-        <View style={{ width: 72, height: 72, borderRadius: 22, backgroundColor: p.accent, alignItems: 'center', justifyContent: 'center' }}>
-          <Ionicons name="home" size={36} color="#FFFFFF" />
-        </View>
-        <Txt variant="title" accessibilityRole="header">Family Hub</Txt>
-        <Txt variant="small" style={{ textAlign: 'center' }}>Your family’s calendar, lists, meals and jobs, in step on everyone’s phone.</Txt>
+        <Image source={require('../../assets/icon.png')} style={{ width: 72, height: 72, borderRadius: 22 }} accessibilityIgnoresInvertColors />
+        <Txt variant="title" accessibilityRole="header">Kinly</Txt>
+        <Txt variant="body" color={p.accentText} style={{ fontWeight: '600' }}>Your family, perfectly in sync</Txt>
+        <Txt variant="small" style={{ textAlign: 'center' }}>Calendar, lists, meals and jobs, shared on everyone’s phone.</Txt>
       </View>
 
       <Card style={{ gap: 14 }}>

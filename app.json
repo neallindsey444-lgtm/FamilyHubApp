@@ -1,30 +1,37 @@
 {
   "expo": {
-    "name": "Family Hub",
-    "slug": "family-hub",
+    "name": "Kinly",
+    "slug": "kinly",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "app.familyhub.mobile"
+      "bundleIdentifier": "app.kinly.family"
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
+        "backgroundColor": "#1F6F64",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "app.familyhub.mobile"
+      "package": "app.kinly.family",
+      "versionCode": 1,
+      "blockedPermissions": [
+        "android.permission.RECORD_AUDIO",
+        "android.permission.SYSTEM_ALERT_WINDOW",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE"
+      ]
     },
     "web": {
       "favicon": "./assets/favicon.png",
       "output": "single"
     },
-    "scheme": "familyhub",
+    "scheme": "kinly",
     "plugins": [
       "expo-router",
       [
@@ -32,10 +39,24 @@
         {
           "color": "#1F6F64"
         }
+      ],
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 160,
+          "resizeMode": "contain",
+          "backgroundColor": "#F6F4F0",
+          "dark": {
+            "image": "./assets/splash-icon.png",
+            "backgroundColor": "#141316"
+          }
+        }
       ]
     ],
     "experiments": {
       "typedRoutes": false
-    }
+    },
+    "description": "Your family, perfectly in sync."
   }
 }

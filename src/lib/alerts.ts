@@ -32,7 +32,7 @@ export async function ensurePermission(ask: boolean): Promise<boolean> {
   if (Platform.OS === 'web') return false;
   if (Platform.OS === 'android') {
     await Notifications.setNotificationChannelAsync('default', {
-      name: 'Family Hub',
+      name: 'Kinly',
       importance: Notifications.AndroidImportance.HIGH,
     });
   }

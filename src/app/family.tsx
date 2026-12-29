@@ -1,13 +1,15 @@
 import { useState } from 'react';
-import { Pressable, Share, View } from 'react-native';
+import { Linking, Pressable, Share, View } from 'react-native';
 import {
   Avatar, Button, Card, Field, Ionicons, Rows, Screen, Section, Segmented, TopBar, Txt, styles,
 } from '../components/ui';
 import { useMe, useMembers } from '../data/hooks';
-import { createInvite, signOut } from '../data/session';
+import { createInvite, deleteAccount, signOut } from '../data/session';
 import { useStore } from '../data/store';
 import { nowIso } from '../lib/id';
 import { ACCENTS, MEMBER_COLORS, usePalette, type TextSize, type ThemeMode } from '../theme/theme';
+
+const PRIVACY_URL = 'https://github.com/neallindsey444-lgtm/FamilyHubApp/blob/claude/family-hub-app/PRIVACY.md';
 
 export default function Family() {
   const p = usePalette();
@@ -20,6 +22,9 @@ export default function Family() {
   const isParent = me?.role === 'parent';
 
   const [name, setName] = useState(me?.name ?? '');
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
   const [invite, setInvite] = useState<{ code?: string; error?: string } | null>(null);
   const [inviteRole, setInviteRole] = useState<'member' | 'parent'>('member');
 
@@ -34,7 +39,7 @@ export default function Family() {
   };
 
   const shareInvite = (code: string) =>
-    Share.share({ message: `Join our family on Family Hub: open the app, sign in, choose “Join a family” and enter code ${code} (valid for 7 days).` });
+    Share.share({ message: `Join our family on Kinly: open the app, sign in, choose “Join a family” and enter code ${code} (valid for 7 days).` });
 
   return (
     <Screen edges={['top', 'bottom']}>
@@ -147,6 +152,40 @@ export default function Family() {
       </Section>
 
       {mode === 'live' ? <Button label="Sign out" kind="danger" icon="log-out-outline" onPress={signOut} /> : null}
+
+      <Section title="Privacy">
+        <Card style={{ gap: 12 }}>
+          <Txt variant="small">Kinly only shares what you add with the people in your family. Nothing is sold or used for adverts.</Txt>
+          <Button label="Read the privacy policy" kind="quiet" icon="shield-checkmark-outline" onPress={() => Linking.openURL(PRIVACY_URL)} />
+          {mode === 'live' ? (
+            confirmDelete ? (
+              <View style={{ gap: 10 }}>
+                <Txt variant="smallStrong">Delete your account for good?</Txt>
+                <Txt variant="small">
+                  Your sign-in, your name and your phones are removed. Things you added to shared lists and the calendar stay with the family.
+                  {isParent ? ' If you’re the only parent, the next longest-standing member becomes a parent.' : ''}
+                  {' '}If you’re the last person in the family, all of its data is deleted.
+                </Txt>
+                {deleteError ? <Txt variant="small" color={p.danger}>{deleteError}</Txt> : null}
+                <Button
+                  label={deleting ? 'Deleting…' : 'Yes, delete my account'}
+                  kind="danger"
+                  icon="trash-outline"
+                  onPress={async () => {
+                    if (deleting) return;
+                    setDeleting(true);
+                    setDeleteError(await deleteAccount());
+                    setDeleting(false);
+                  }}
+                />
+                <Button label="Keep my account" kind="outline" onPress={() => { setConfirmDelete(false); setDeleteError(null); }} />
+              </View>
+            ) : (
+              <Button label="Delete my account" kind="quiet" icon="trash-outline" onPress={() => setConfirmDelete(true)} />
+            )
+          ) : null}
+        </Card>
+      </Section>
     </Screen>
   );
 }

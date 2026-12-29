@@ -117,6 +117,15 @@ export async function createInvite(role: 'parent' | 'member'): Promise<{ code?: 
   return { code: data as string };
 }
 
+/** Deletes this person's account for good (see supabase/migrations/…_delete_account.sql). */
+export async function deleteAccount(): Promise<string | null> {
+  if (!supabase) return null;
+  const { error } = await supabase.rpc('delete_my_account');
+  if (error) return 'Couldn’t delete your account. Check your connection and try again.';
+  await signOut();
+  return null;
+}
+
 export async function signOut() {
   if (!supabase) return;
   await supabase.auth.signOut();

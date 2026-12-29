@@ -1,4 +1,4 @@
-# Family Hub
+# Kinly: your family, perfectly in sync
 
 A private app for the whole family: a shared calendar with alerts, shopping lists with messages and @tags, a meal planner that fills the shopping list, jobs to do, check-ins, and live sync between everyone's phones. Each person picks their own colour, accent, light/dark mode and text size.
 
@@ -38,7 +38,7 @@ Expo Go must support the same Expo SDK as the project (SDK 58). If Expo Go says 
 2. **Create the database.** In the Supabase dashboard open **SQL Editor → New query**, paste the whole of [`supabase/migrations/20261215000000_family_hub.sql`](supabase/migrations/20261215000000_family_hub.sql) and press **Run**.
 3. **Make sign-in emails send a code.** The app signs people in with a 6-digit code instead of a password. In **Authentication → Emails → Magic Link**, change the message body so it includes the code, for example:
    ```html
-   <h2>Your Family Hub code</h2>
+   <h2>Your Kinly code</h2>
    <p>Enter this code in the app: <strong>{{ .Token }}</strong></p>
    ```
    Supabase's built-in email sender only allows a few emails an hour. That's fine to start with; for the whole family day to day, add your own SMTP sender under **Authentication → Emails → SMTP settings**.

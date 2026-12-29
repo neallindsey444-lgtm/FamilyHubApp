@@ -1,0 +1,49 @@
+# Getting Kinly onto the family's Android phones
+
+Four free-or-cheap accounts, done in this order. Each one can be done from a phone browser.
+**Never paste passwords or secret keys into a chat.** Where Claude needs a key, it opens a secure form instead.
+
+## 1. Supabase: the shared family database (free)
+
+1. Go to **supabase.com**, sign up, and choose **New project**.
+2. Name it `kinly`, choose a strong database password (save it in your password manager) and pick the **London** region (or the closest to you).
+3. When it's ready, open **Project Settings → API** and note:
+   - the **Project URL** (looks like `https://abcd1234.supabase.co`)
+   - the **anon / publishable** key. This one is safe to share: it goes inside the app.
+   - **Never share the `service_role` / secret key.**
+4. To let Claude do the database setup for you: open **Account → Access Tokens**, create a token called `claude-setup`, and enter it in the secure form Claude shows you. You can delete the token afterwards.
+
+Claude then runs the database setup (`supabase/migrations/`), sets the sign-in email to include a 6-digit code, and deploys the notification function.
+
+## 2. Expo: builds the app (free)
+
+1. Go to **expo.dev** and sign up.
+2. Open **Account settings → Access tokens**, create a token called `kinly-builds`, and enter it in the secure form Claude shows you.
+
+Claude then creates the Kinly project and builds the Play Store version. Expo keeps the app's signing key safe on its servers.
+
+## 3. Firebase: notifications to other phones (free)
+
+Needed so that, for example, tagging Dad in a shopping item pings Dad's phone.
+
+1. Go to **console.firebase.google.com**, sign in with your Google account and **Create a project** called `kinly` (Google Analytics: off).
+2. Choose **Add app → Android**, enter the package name **`app.kinly.family`**, and register it.
+3. Download **google-services.json** and send that file to Claude. It isn't secret.
+4. In **Project settings → Service accounts**, choose **Generate new private key**. This file **is** secret: don't send it to Claude.
+   Instead, on **expo.dev → kinly project → Credentials → Android → FCM V1 service account key**, upload it there.
+
+## 4. Google Play Console: private family listing (about £20, paid once)
+
+1. Go to **play.google.com/console**, create a **personal** developer account and pay the fee.
+2. Google asks for ID verification. This can take a few days.
+3. Choose **Create app**: name **Kinly**, type **App**, **Free**.
+4. Go to **Testing → Internal testing → Testers**, create a list called `Family`, and add everyone's Google account email.
+5. Upload the `.aab` file Claude gives you to a new internal testing release. Google requires the first upload to be done by hand.
+6. Send the **opt-in link** to the family. They tap it, accept, and install Kinly from the Play Store. Updates then arrive automatically.
+
+Store listing bits are ready in `store/`: the 512×512 icon and the 1024×500 banner. The privacy policy link is
+`https://github.com/neallindsey444-lgtm/FamilyHubApp/blob/claude/family-hub-app/PRIVACY.md`.
+
+## Later: iPhones
+
+Apple Developer Program (about £79 a year). Same app, same accounts; Claude builds the iPhone version with Expo and the family installs it through TestFlight.
