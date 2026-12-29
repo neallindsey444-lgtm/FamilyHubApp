@@ -24,6 +24,10 @@ PY
 : > check/result.txt
 adb install -r android/app/build/outputs/apk/release/app-release.apk || exit 1
 for perm in ACCESS_FINE_LOCATION ACCESS_COARSE_LOCATION POST_NOTIFICATIONS; do adb shell pm grant $PKG android.permission.$perm; done
+# The virtual phone's own apps can stall and cover the screen with a message; keep those hidden.
+# Kinly crashing is still caught below, from the log and the running check.
+adb shell settings put global hide_error_dialogs 1
+adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS >/dev/null 2>&1
 adb emu geo fix -1.5491 53.8008
 adb logcat -c
 adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 >/dev/null
@@ -37,6 +41,7 @@ sleep 12; shot 4-sharing
 tap "Stop sharing" || fail=1; sleep 5; shot 5-stopped
 adb logcat -d -s AndroidRuntime:E ReactNativeJS:V Mbgl:W MapLibre:W > check/log.txt
 if ! adb shell pidof $PKG >/dev/null; then echo "APP NOT RUNNING" >> check/result.txt; fail=1; fi
+if adb logcat -d -b events -s am_anr | grep -q "$PKG"; then echo "KINLY FROZE" >> check/result.txt; fail=1; fi
 if grep -q "FATAL EXCEPTION" check/log.txt; then echo "CRASHED" >> check/result.txt; fail=1; fi
 [ $fail = 0 ] && echo "OK" >> check/result.txt
 cat check/result.txt
