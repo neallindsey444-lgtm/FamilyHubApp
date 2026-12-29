@@ -32,7 +32,11 @@ export default function Meals() {
 
   const byDate = useMemo(() => Object.fromEntries(meals.map((m) => [m.date, m])), [meals]);
   const meal = byDate[day];
-  const past = day < todayKey();
+  const today = todayKey();
+  const past = day < today;
+  /** The same weekday, next time it comes round. */
+  let nextDay = day;
+  while (nextDay < today) nextDay = addDays(nextDay, 7);
   const sentList = meal?.sentToListId ? lists.find((l) => l.id === meal.sentToListId) : undefined;
   const suggestions = useMemo(() => (editing ? suggestMeals(title, meals) : []), [editing, title, meals]);
 
@@ -48,6 +52,7 @@ export default function Meals() {
     const at = shopping.get(sameItemKey(g.name));
     if (at === 'bought') return 'Bought';
     if (g.have) return g.cupboard ? 'In the cupboard' : 'Got it';
+    if (past && at !== 'list') return 'Not on the list';
     return at === 'list' ? 'On the list' : 'Need';
   };
   const onList = meal?.ingredients.filter((g) => statusOf(g) === 'On the list').length ?? 0;
@@ -108,6 +113,12 @@ export default function Meals() {
     setEditing(false);
   };
 
+  const moveToNext = () => {
+    if (!meal) return;
+    saveMeal({ ...meal, date: nextDay });
+    pickDay(nextDay);
+  };
+
   const pickDay = (d: string) => {
     setDay(d);
     setEditing(false);
@@ -140,11 +151,11 @@ export default function Meals() {
               accessibilityRole="button"
               accessibilityState={{ selected: sel }}
               accessibilityLabel={`${longDate(d)}: ${m?.title ?? 'nothing planned'}`}
-              style={[styles.row, { minHeight: 46, paddingVertical: 8 }, sel && { backgroundColor: p.accentSoft }]}
+              style={[styles.row, { minHeight: 46, paddingVertical: 8 }, sel && { backgroundColor: p.accentSoft }, d < today && { opacity: 0.55 }]}
             >
               <View style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: 4, backgroundColor: sel ? p.accent : 'transparent' }} />
               <Text style={{ width: 36, color: p.sub, fontWeight: '700', fontSize: 12 * p.scale }}>{dayShort(d)}</Text>
-              <Txt variant={m ? 'bodyStrong' : 'small'} style={{ flex: 1 }} numberOfLines={1}>{m?.title ?? 'Nothing planned'}</Txt>
+              <Txt variant={m ? 'bodyStrong' : 'small'} style={{ flex: 1 }} numberOfLines={1}>{m?.title ?? (d < today ? 'Day has gone' : 'Nothing planned')}</Txt>
               {m ? <MemberTag member={byId[m.cookId]} /> : null}
             </Pressable>
           );
@@ -204,8 +215,14 @@ export default function Meals() {
               <Txt variant="smallStrong" color={p.accentText}>Edit</Txt>
             </Pressable>
           </View>
+          {past ? (
+            <View style={{ gap: 10, padding: 12, borderRadius: 12, backgroundColor: p.segment }}>
+              <Txt variant="smallStrong" color={p.ink}>{longDate(day)} has gone, so this isn’t being added to the shopping list.</Txt>
+              {byDate[nextDay] ? null : <Button label={`Move to ${longDate(nextDay)}`} icon="arrow-forward" onPress={moveToNext} />}
+            </View>
+          ) : null}
           <Txt variant="small">
-            For {meal.serves}. {meal.ingredients.length ? 'Tick anything you’ve already got and it comes off the shopping list.' : 'Tap Edit to add the ingredients.'}
+            For {meal.serves}. {past ? '' : meal.ingredients.length ? 'Tick anything you’ve already got and it comes off the shopping list.' : 'Tap Edit to add the ingredients.'}
           </Txt>
           {meal.ingredients.map((g) => {
             const status = statusOf(g);
@@ -223,6 +240,11 @@ export default function Meals() {
           {sentList && onList ? (
             <Button label={`${onList} on ${sentList.title || 'the shopping list'}`} icon="bag-handle-outline" kind="outline" onPress={() => router.push(`/list/${sentList.id}`)} />
           ) : null}
+        </Card>
+      ) : past ? (
+        <Card style={{ gap: 12, alignItems: 'center' }}>
+          <Txt variant="small">{longDate(day)} has gone.</Txt>
+          <Button label={`Go to ${longDate(nextDay)}`} icon="arrow-forward" onPress={() => pickDay(nextDay)} />
         </Card>
       ) : (
         <Card style={{ gap: 12, alignItems: 'center' }}>
