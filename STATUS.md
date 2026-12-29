@@ -35,6 +35,10 @@ Follow **SETUP.md** for the accounts.
 - Limited to one family: once it exists, others can only join by invite.
 - Sign-in codes go out through Gmail SMTP. The installed app connects using `.env.production` (public values only); GitHub's virtual phone check stays in demo mode.
 
+## Expo (29 December 2026)
+- Project https://expo.dev/accounts/neallindsey444/projects/kinly is created and linked in `app.json`.
+- Waiting on Firebase (SETUP.md step 3) for notifications between phones, then the Play Store build.
+
 ## Next steps when restarting
 1. Create a free Supabase project, run the SQL in `supabase/migrations/`, and put its URL and anon key in `.env` (see README).
 2. Set repository variables EXPO_PUBLIC_SUPABASE_URL and EXPO_PUBLIC_SUPABASE_ANON_KEY, then rebuild the Android app.

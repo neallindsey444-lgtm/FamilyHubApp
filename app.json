@@ -72,6 +72,12 @@
     "experiments": {
       "typedRoutes": false
     },
-    "description": "Your family, perfectly in sync."
+    "description": "Your family, perfectly in sync.",
+    "owner": "neallindsey444",
+    "extra": {
+      "eas": {
+        "projectId": "ebd2749b-5345-42fa-bad8-881c26ccfe7e"
+      }
+    }
   }
 }
