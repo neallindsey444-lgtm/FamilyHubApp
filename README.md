@@ -11,7 +11,7 @@ Built with [Expo](https://expo.dev) (React Native), so it runs on iPhone and And
 | **Today** | Next event, anything you've been tagged in, jobs waiting for a check, pick-up requests, what's coming up and your lists |
 | **Calendar** | Week view, filter by person, add or edit events, choose who gets an alert and how long before |
 | **Lists** | Shopping lists with optional titles; items can have a quantity, a message and tags for family members |
-| **More → Meal planner** | Plan the week's dinners and who's cooking, tick off what's in the cupboard, send the rest to the Weekly shop list |
+| **More → Meal planner** | Plan the week's dinners, who's cooking and for how many. Kinly fills in the ingredients for common meals (and remembers your own), scales the amounts, and keeps the Weekly shop list in step by itself |
 | **More → Jobs to do** | Jobs with due dates, repeats and points; a child's tick waits for a parent to approve it |
 | **More → Check-in** | "I've arrived", "On my way" and "Please pick me up", sent to the family. Nothing is shared until you tap, and location is never tracked |
 | **More → Sync & devices** | Sync status, which alerts this phone gets, and the family's signed-in devices |

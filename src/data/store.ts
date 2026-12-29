@@ -8,6 +8,7 @@ import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import { newId, nowIso } from '../lib/id';
 import { addDays, todayKey } from '../lib/dates';
+import { sameItemKey, shoppingChanges, type ShoppingChange } from '../lib/mealShopping';
 import { DEMO_DEVICE, DEMO_ME, emptyData, sampleData } from './sampleData';
 import type {
   CheckInKind, Collections, FamilyEvent, Job, Kind, ListItem, Meal, NotifyFeature, RecordOf,
@@ -75,10 +76,11 @@ interface Actions {
   renameList(id: string, title: string): void;
   addItem(listId: string, name: string, qty: string, message: string, tags: string[]): void;
   toggleItem(id: string): void;
+  removeItem(id: string): void;
   // meals
   saveMeal(m: Omit<Meal, 'updatedAt'>): void;
+  clearMeal(mealId: string): void;
   toggleIngredient(mealId: string, name: string): void;
-  sendMissingToList(mealId: string): string | null;
   // jobs
   saveJob(j: Omit<Job, 'updatedAt'>): void;
   tickJob(id: string): void;
@@ -102,6 +104,8 @@ export function setNoticeSender(fn: typeof noticeSender) {
   noticeSender = fn;
 }
 
+const WEEKLY_SHOP = 'Weekly shop';
+
 function stamp<T extends { updatedAt: string }>(r: T): T {
   return { ...r, updatedAt: nowIso() };
 }
@@ -122,6 +126,26 @@ export const useStore = create<Store>()(
       };
       const notify = (n: OutgoingNotice) => {
         if (get().mode === 'live' && n.memberIds.length) noticeSender?.(n);
+      };
+      const applyShopping = (change: ShoppingChange) => {
+        const now = nowIso();
+        for (const id of change.remove) get().remove('items', id);
+        for (const it of change.put) {
+          const was = it.id ? get().items.find((x) => x.id === it.id) : undefined;
+          put('items', { ...it, id: it.id ?? newId(), addedBy: was?.addedBy ?? get().meId, createdAt: was?.createdAt ?? now, updatedAt: now });
+        }
+      };
+      /** Puts what a meal needs on the shopping list, and takes off what it doesn't. */
+      const shopFor = (mealId: string, only?: string) => {
+        const m = get().meals.find((x) => x.id === mealId);
+        if (!m) return;
+        const addNew = m.date >= todayKey(); // Don't shop for days that have gone.
+        const { lists } = get();
+        let listId =
+          lists.find((l) => l.id === m.sentToListId)?.id ?? lists.find((l) => l.title.trim().toLowerCase() === WEEKLY_SHOP.toLowerCase())?.id;
+        if (!listId && addNew && m.ingredients.some((g) => !g.have)) listId = get().addList(WEEKLY_SHOP);
+        applyShopping(shoppingChanges(m, get().items, listId ?? '', { only, addNew: addNew && Boolean(listId) }));
+        if (addNew && listId && m.sentToListId !== listId) put('meals', stamp({ ...m, sentToListId: listId }));
       };
       const meName = () => get().members.find((m) => m.id === get().meId)?.name ?? 'Someone';
 
@@ -208,32 +232,33 @@ export const useStore = create<Store>()(
           if (it) put('items', stamp({ ...it, done: !it.done }));
         },
 
-        saveMeal: (m) => put('meals', { ...m, updatedAt: nowIso() }),
+        saveMeal: (m) => {
+          put('meals', { ...m, updatedAt: nowIso() });
+          shopFor(m.id);
+        },
+        clearMeal: (mealId) => {
+          const m = get().meals.find((x) => x.id === mealId);
+          if (!m) return;
+          applyShopping(shoppingChanges(m, get().items, '', { gone: true }));
+          get().remove('meals', mealId);
+        },
         toggleIngredient: (mealId, name) => {
           const m = get().meals.find((x) => x.id === mealId);
           if (!m) return;
           put('meals', stamp({ ...m, ingredients: m.ingredients.map((g) => (g.name === name ? { ...g, have: !g.have } : g)) }));
+          shopFor(mealId, name);
         },
-        sendMissingToList: (mealId) => {
-          const m = get().meals.find((x) => x.id === mealId);
-          if (!m) return null;
-          const missing = m.ingredients.filter((g) => !g.have);
-          if (!missing.length) return null;
-          const list = get().lists.find((l) => l.title.toLowerCase() === 'weekly shop');
-          const listId = list?.id ?? get().addList('Weekly shop');
-          const already = new Set(
-            get().items.filter((i) => i.listId === listId && !i.done).map((i) => i.name.toLowerCase()),
-          );
-          for (const g of missing) {
-            if (already.has(g.name.toLowerCase())) continue;
-            const now = nowIso();
-            put('items', {
-              id: newId(), listId, name: g.name, qty: '', message: `For ${m.title}`,
-              addedBy: get().meId, tags: [], done: false, createdAt: now, updatedAt: now,
-            });
+        removeItem: (id) => {
+          const it = get().items.find((x) => x.id === id);
+          if (!it) return;
+          // Taking a meal's ingredient off the list means "we've got that".
+          for (const part of it.done ? [] : it.forMeals ?? []) {
+            const m = get().meals.find((x) => x.id === part.mealId);
+            if (!m) continue;
+            const key = sameItemKey(it.name);
+            put('meals', stamp({ ...m, ingredients: m.ingredients.map((g) => (sameItemKey(g.name) === key ? { ...g, have: true } : g)) }));
           }
-          put('meals', stamp({ ...m, sentToListId: listId }));
-          return listId;
+          get().remove('items', id);
         },
 
         saveJob: (j) => put('jobs', { ...j, updatedAt: nowIso() }),

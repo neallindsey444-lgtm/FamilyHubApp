@@ -13,7 +13,7 @@ export default function ListScreen() {
   const list = useStore((s) => s.lists.find((l) => l.id === id));
   const allItems = useStore((s) => s.items);
   const meId = useStore((s) => s.meId);
-  const { addItem, toggleItem, renameList, remove } = useStore.getState();
+  const { addItem, toggleItem, removeItem, renameList, remove } = useStore.getState();
   const members = useMembers();
   const byId = useMemberMap();
 
@@ -121,12 +121,12 @@ export default function ListScreen() {
                   </View>
                 ) : null}
                 <View style={[styles.wrap, { alignItems: 'center', gap: 6 }]}>
-                  <Txt variant="small">by {it.addedBy === meId ? 'you' : byId[it.addedBy]?.name ?? 'someone'}</Txt>
+                  <Txt variant="small">{it.auto ? 'from the meal planner' : `by ${it.addedBy === meId ? 'you' : byId[it.addedBy]?.name ?? 'someone'}`}</Txt>
                   {it.tags.map((t) => <MemberTag key={t} member={byId[t]} prefix="@" />)}
                 </View>
               </View>
-              {it.addedBy === meId ? (
-                <Pressable onPress={() => remove('items', it.id)} accessibilityRole="button" accessibilityLabel={`Remove ${it.name}`} hitSlop={8}>
+              {it.addedBy === meId || it.auto ? (
+                <Pressable onPress={() => removeItem(it.id)} accessibilityRole="button" accessibilityLabel={`Remove ${it.name}`} hitSlop={8}>
                   <Ionicons name="close" size={18} color={p.sub} />
                 </Pressable>
               ) : null}

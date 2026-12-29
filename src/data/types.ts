@@ -51,13 +51,29 @@ export interface ListItem {
   addedBy: string;
   tags: string[];
   done: boolean;
+  /** Added by the meal planner, which also updates and removes it. */
+  auto?: boolean;
+  /** Which planned meals need this. */
+  forMeals?: MealPart[];
   createdAt: string;
   updatedAt: string;
+}
+
+/** One meal's share of a shopping list item. */
+export interface MealPart {
+  mealId: string;
+  title: string;
+  date: string; // YYYY-MM-DD
+  qty: string;
 }
 
 export interface Ingredient {
   name: string;
   have: boolean;
+  /** e.g. "500 g", for the number of people the meal serves. */
+  qty?: string;
+  /** A staple usually in the cupboard, so it isn't bought unless unticked. */
+  cupboard?: boolean;
 }
 
 export interface Meal {
@@ -67,7 +83,7 @@ export interface Meal {
   cookId: string;
   serves: number;
   ingredients: Ingredient[];
-  /** Set once the missing ingredients were added to a shopping list. */
+  /** The shopping list this meal's missing ingredients go on. */
   sentToListId: string | null;
   updatedAt: string;
 }
