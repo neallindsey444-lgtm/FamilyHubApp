@@ -15,6 +15,14 @@ Four free-or-cheap accounts, done in this order. Each one can be done from a pho
 
 Claude then runs the database setup (`supabase/migrations/`), sets the sign-in email to include a 6-digit code, and deploys the notification function.
 
+### Sign-in emails, through Gmail (free)
+
+Supabase's own email sender only reaches people on your Supabase account, so family sign-in codes are sent through Gmail.
+
+1. The Gmail account needs **2-Step Verification** on. Then open **myaccount.google.com/apppasswords**, create one called `Kinly` and copy the 16-letter password.
+2. In Supabase open **Authentication → Emails → SMTP Settings**, turn on **custom SMTP** and enter: sender email and username = the Gmail address, sender name = `Kinly`, host = `smtp.gmail.com`, port = `465`, password = the 16 letters without spaces.
+3. Save. Claude then sets the email to show the 6-digit code.
+
 ## 2. Expo: builds the app (free)
 
 1. Go to **expo.dev** and sign up.

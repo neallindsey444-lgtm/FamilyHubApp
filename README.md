@@ -37,7 +37,7 @@ Expo Go must support the same Expo SDK as the project (SDK 58). If Expo Go says 
 ## Connect your family (Supabase)
 
 1. **Create a project** at [supabase.com](https://supabase.com) (the free plan is plenty). Choose a region near you and a strong database password.
-2. **Create the database.** In the Supabase dashboard open **SQL Editor → New query**, paste the whole of [`supabase/migrations/20261215000000_family_hub.sql`](supabase/migrations/20261215000000_family_hub.sql) and press **Run**.
+2. **Create the database.** In the Supabase dashboard open **SQL Editor → New query**, then paste and **Run** each file in [`supabase/migrations`](supabase/migrations), in date order.
 3. **Make sign-in emails send a code.** The app signs people in with a 6-digit code instead of a password. In **Authentication → Emails → Magic Link**, change the message body so it includes the code, for example:
    ```html
    <h2>Your Kinly code</h2>

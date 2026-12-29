@@ -40,7 +40,7 @@ Deno.serve(async (req) => {
   const asCaller = createClient(url, Deno.env.get('SUPABASE_ANON_KEY')!, {
     global: { headers: { Authorization: auth } },
   });
-  const { data: userData } = await asCaller.auth.getUser();
+  const { data: userData } = await asCaller.auth.getUser(auth.replace(/^Bearer\s+/i, ''));
   const user = userData.user;
   if (!user) return json(401, { error: 'Not signed in' });
 

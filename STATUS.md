@@ -30,6 +30,11 @@ Follow **SETUP.md** for the accounts.
 - Uses MapLibre and OpenFreeMap (free, no key). The map isn't available in Expo Go, so test with the Android install file.
 - Still to check once Supabase is connected: sharing between two real phones with the app closed. iPhone needs the Apple membership to test.
 
+## Supabase (29 December 2026)
+- Project `uekkwemmndzouegjizsx` (London). All migrations are applied and tested there, and the `notify` function is deployed (with JWT checking off at the gateway; the function checks the caller itself).
+- Limited to one family: once it exists, others can only join by invite.
+- Waiting on: Gmail SMTP settings, then the email template with `{{ .Token }}`, then building the app with the project URL and publishable key.
+
 ## Next steps when restarting
 1. Create a free Supabase project, run the SQL in `supabase/migrations/`, and put its URL and anon key in `.env` (see README).
 2. Set repository variables EXPO_PUBLIC_SUPABASE_URL and EXPO_PUBLIC_SUPABASE_ANON_KEY, then rebuild the Android app.
