@@ -1,8 +1,10 @@
+import Constants from 'expo-constants';
 import { useState } from 'react';
 import { Linking, Pressable, Share, View } from 'react-native';
 import {
   Avatar, Button, Card, Field, Ionicons, Rows, Screen, Section, Segmented, TopBar, Txt, styles,
 } from '../components/ui';
+import { versionText } from '../data/appUpdates';
 import { useMe, useMembers } from '../data/hooks';
 import { createInvite, deleteAccount, signOut } from '../data/session';
 import { useStore } from '../data/store';
@@ -186,6 +188,7 @@ export default function Family() {
           ) : null}
         </Card>
       </Section>
+      <Txt variant="small" style={{ textAlign: 'center' }}>{versionText(Constants.expoConfig?.version ?? '')}</Txt>
     </Screen>
   );
 }

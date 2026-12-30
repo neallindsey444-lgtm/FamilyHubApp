@@ -58,6 +58,12 @@ Store listing bits are ready in `store/`: the 512×512 icon and the 1024×500 ba
 
 1. On an iPhone or a browser, go to **developer.apple.com/programs/enroll** and sign in with your own Apple Account. It needs two-factor authentication.
 2. Enrol as an **Individual**, using your legal name, and pay.
-3. Once Apple confirms, tell Claude. The app is then built with Expo and the family installs it through Apple's **TestFlight** app.
+3. Once Apple confirms, tell Claude. The app is then built with Expo, and each iPhone is registered once and installs Kinly from a link (Apple calls this Ad Hoc). No TestFlight and no App Store review.
 
-Before paying, check who has an iPhone. TestFlight reportedly turns away under-13s, so a younger child with an iPhone may need the app to go through a full App Store listing instead.
+Family-only apps aren't what Apple's App Store is for, so a normal listing would mean opening Kinly to other families.
+
+## Updates
+
+`scripts/publish-update.sh "What changed"` sends a new version to every phone, Android and iPhone. Each phone downloads it by itself and uses it the next time Kinly starts. The bottom of **More → Family & theme** shows which version a phone has.
+
+A new install is only needed when the app's libraries, permissions or icon change, and about once a year on iPhones.

@@ -7,5 +7,9 @@ module.exports = ({ config }) => {
   if (fs.existsSync(path.join(__dirname, 'google-services.json'))) {
     config.android = { ...config.android, googleServicesFile: './google-services.json' };
   }
+  // The demo used by the automatic checks must not download the family's real version.
+  if (process.env.EXPO_PUBLIC_SUPABASE_URL === '') {
+    config.updates = { ...config.updates, enabled: false };
+  }
   return config;
 };

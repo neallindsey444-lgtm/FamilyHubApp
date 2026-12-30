@@ -5,6 +5,7 @@ import { ActivityIndicator, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { startSession, useSession } from '../data/session';
 import { useStore } from '../data/store';
+import { useAppUpdates } from '../data/appUpdates';
 import { useAppEffects } from '../data/useAppEffects';
 import { usePalette } from '../theme/theme';
 
@@ -58,6 +59,7 @@ function AppStack() {
 }
 
 export default function RootLayout() {
+  useAppUpdates();
   const hydrated = useHydrated();
   useEffect(() => {
     if (hydrated) startSession();
