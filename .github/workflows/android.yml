@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   push:
     branches: [claude/family-hub-app]
-    paths-ignore: ['**.md', 'design/**', 'supabase/**']
+    paths-ignore: ['**.md', 'design/**', 'supabase/**', 'store/**', '.maestro/**', '.github/workflows/ios.yml', 'scripts/check-ios.sh']
 
 permissions:
   contents: write

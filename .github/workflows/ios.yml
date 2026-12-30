@@ -1,0 +1,63 @@
+name: Check iPhone app
+
+# Builds Kinly for a virtual iPhone in demo mode. No Apple account is needed, and
+# the result can't be installed on a real iPhone: that comes from EAS and TestFlight.
+on:
+  workflow_dispatch:
+  push:
+    branches: [claude/family-hub-app]
+    paths-ignore: ['**.md', 'design/**', 'supabase/**', 'store/**', '.github/workflows/android.yml', 'scripts/check-android.sh']
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ios-check
+  cancel-in-progress: true
+
+jobs:
+  iphone:
+    runs-on: macos-26
+    timeout-minutes: 75
+    env:
+      # Blank, so this check runs in demo mode and never touches the family's data.
+      EXPO_PUBLIC_SUPABASE_URL: ''
+      EXPO_PUBLIC_SUPABASE_ANON_KEY: ''
+      MAESTRO_CLI_NO_ANALYTICS: 1
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - run: npm ci
+      - name: Generate the iPhone project
+        run: npx expo prebuild --platform ios --no-install
+      - name: Install iPhone libraries
+        working-directory: ios
+        run: pod install
+      - name: Build for the virtual iPhone
+        run: |
+          mkdir -p check
+          set -o pipefail
+          xcodebuild -workspace ios/Kinly.xcworkspace -scheme Kinly -configuration Release \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build ARCHS=arm64 build > xcode.log 2>&1 \
+            || { grep -E "error:|BUILD FAILED" xcode.log | head -40 | tee check/build-errors.txt; tail -40 xcode.log >> check/build-errors.txt; exit 1; }
+      - name: Open the app and take screenshots
+        run: |
+          curl -fsSL https://get.maestro.mobile.dev | bash
+          export PATH="$PATH:$HOME/.maestro/bin"
+          bash scripts/check-ios.sh
+      - name: Publish the screenshots
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p check && echo "${GITHUB_SHA}" > check/commit.txt
+          gh release delete ios-check --yes --cleanup-tag >/dev/null 2>&1 || true
+          gh release create ios-check check/* --prerelease --target "$GITHUB_SHA" --title "Automatic iPhone check (screenshots)" \
+            --notes "Screenshots from a virtual iPhone, demo data only. Nothing here can be installed."

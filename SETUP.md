@@ -1,6 +1,6 @@
-# Getting Kinly onto the family's Android phones
+# Getting Kinly onto the family's phones
 
-Four free-or-cheap accounts, done in this order. Each one can be done from a phone browser.
+Four free-or-cheap accounts for Android, done in this order, then one for iPhones. Each one can be done from a phone browser.
 **Never paste passwords or secret keys into a chat.** Where Claude needs a key, it opens a secure form instead.
 
 ## 1. Supabase: the shared family database (free)
@@ -48,11 +48,16 @@ Needed so that, for example, tagging Dad in a shopping item pings Dad's phone.
 4. Go to **Testing → Internal testing → Testers**, create a list called `Family`, and add everyone's Google account email.
 5. If Google asks about the **location foreground service**, choose location sharing started by the user: family members choose to share their live location, and a notification shows while it's on.
 6. Upload the `.aab` file Claude gives you to a new internal testing release. Google requires the first upload to be done by hand.
-7. Send the **opt-in link** to the family. They tap it, accept, and install Kinly from the Play Store. Updates then arrive automatically.
+7. Complete **App content → Content rating**. Family Link can block an app with no rating on a child's phone.
+8. Send the **opt-in link** to the family. They tap it, accept, and install Kinly from the Play Store. Updates then arrive automatically.
 
 Store listing bits are ready in `store/`: the 512×512 icon and the 1024×500 banner. The privacy policy link is
 `https://github.com/neallindsey444-lgtm/FamilyHubApp/blob/claude/family-hub-app/PRIVACY.md`.
 
-## Later: iPhones
+## 5. iPhones: Apple Developer Program (99 US dollars a year; Apple shows the price in pounds)
 
-Apple Developer Program (about £79 a year). Same app, same accounts; Claude builds the iPhone version with Expo and the family installs it through TestFlight.
+1. On an iPhone or a browser, go to **developer.apple.com/programs/enroll** and sign in with your own Apple Account. It needs two-factor authentication.
+2. Enrol as an **Individual**, using your legal name, and pay.
+3. Once Apple confirms, tell Claude. The app is then built with Expo and the family installs it through Apple's **TestFlight** app.
+
+Before paying, check who has an iPhone. TestFlight reportedly turns away under-13s, so a younger child with an iPhone may need the app to go through a full App Store listing instead.

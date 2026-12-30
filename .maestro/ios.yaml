@@ -1,0 +1,31 @@
+# Opens the demo, the live map, sharing and the meal planner on a virtual iPhone.
+appId: app.kinly.family
+---
+- launchApp:
+    permissions:
+      location: always
+      notifications: allow
+- extendedWaitUntil:
+    visible: Today.*
+    timeout: 60000
+- takeScreenshot: check/1-today
+- tapOn: More.*
+- waitForAnimationToEnd
+- takeScreenshot: check/2-more
+- tapOn: Live map.*
+- extendedWaitUntil:
+    visible: Start sharing.*
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 15000
+- takeScreenshot: check/3-map
+- tapOn: Start sharing.*
+- extendedWaitUntil:
+    visible: Stop sharing.*
+    timeout: 30000
+- takeScreenshot: check/4-sharing
+- tapOn: Stop sharing.*
+- extendedWaitUntil:
+    visible: Start sharing.*
+    timeout: 30000
+- takeScreenshot: check/5-stopped
