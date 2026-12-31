@@ -34,19 +34,36 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
+      # An app already built from exactly these files is reused.
+      - name: Look for an app already built from this code
+        id: built
+        uses: actions/cache/restore@v4
+        with:
+          path: build/Build/Products/Release-iphonesimulator/Kinly.app
+          key: kinly-ios-${{ runner.arch }}-${{ hashFiles('src/**', 'assets/**', 'plugins/**', 'modules/**', 'patches/**', 'package-lock.json', 'package.json', 'app.json', 'app.config.js', 'index.js', 'babel.config.js', 'metro.config.js', 'tsconfig.json', '.env*', '.github/workflows/ios.yml') }}
       - run: npm ci
+        if: steps.built.outputs.cache-hit != 'true'
       - name: Generate the iPhone project
+        if: steps.built.outputs.cache-hit != 'true'
         run: npx expo prebuild --platform ios --no-install
       - name: Install iPhone libraries
+        if: steps.built.outputs.cache-hit != 'true'
         working-directory: ios
         run: pod install
       - name: Build for the virtual iPhone
+        if: steps.built.outputs.cache-hit != 'true'
         run: |
           mkdir -p check
           set -o pipefail
           xcodebuild -workspace ios/Kinly.xcworkspace -scheme Kinly -configuration Release \
             -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build ARCHS=arm64 build > xcode.log 2>&1 \
             || { grep -E "error:|BUILD FAILED" xcode.log | head -40 | tee check/build-errors.txt; tail -40 xcode.log >> check/build-errors.txt; exit 1; }
+      - name: Keep the built app for next time
+        if: steps.built.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: build/Build/Products/Release-iphonesimulator/Kinly.app
+          key: ${{ steps.built.outputs.cache-primary-key }}
       - name: Open the app and take screenshots
         run: |
           curl -fsSL https://get.maestro.mobile.dev | bash
@@ -58,6 +75,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           mkdir -p check && echo "${GITHUB_SHA}" > check/commit.txt
-          gh release delete ios-check --yes --cleanup-tag >/dev/null 2>&1 || true
+          for i in 1 2 3 4; do
+            gh release view ios-check >/dev/null 2>&1 || break
+            gh release delete ios-check --yes --cleanup-tag || true
+            sleep 10
+          done
           gh release create ios-check check/* --prerelease --target "$GITHUB_SHA" --title "Automatic iPhone check (screenshots)" \
             --notes "Screenshots from a virtual iPhone, demo data only. Nothing here can be installed."

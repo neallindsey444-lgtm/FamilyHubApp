@@ -18,6 +18,8 @@ shot() { xcrun simctl io "$UDID" screenshot "check/$1.png" >/dev/null 2>&1; }
 flow() { maestro --device "$UDID" test "$1" 2>&1 | tee -a check/steps.txt; }
 # Runs one Maestro step on the app as it stands, without reopening it.
 step() { printf 'appId: app.kinly.family\n---\n- %s\n' "$1" > step.yaml; flow step.yaml; }
+# Records what the iPhone says is on the screen, in the log as well.
+tree() { maestro --device "$UDID" hierarchy > "check/tree-$1.txt" 2>&1; echo "=== SCREEN $1"; cat "check/tree-$1.txt" | grep -vE '^ *"[A-Za-z-]+" *: *"(false|true)?",?$|^ *[]{}[],* *$'; echo "=== END $1"; }
 # Taps a button by name. If it can't be found by name, reports that and taps
 # where it is on the screen, so the rest can still be checked.
 press() {
@@ -27,11 +29,13 @@ press() {
 }
 
 xcrun simctl launch "$UDID" app.kinly.family; sleep 10; shot 1-today
+# A screen without a map, to compare with.
+step 'tapOn: "More.*"' && step 'tapOn: "Meal.*"' && sleep 3; shot 1b-meals; tree meals
 flow .maestro/ios.yaml || problem "COULD NOT OPEN THE MAP"
 sleep 15; shot 2-map
-maestro --device "$UDID" hierarchy > check/tree-map.txt 2>&1
+tree map
 press "Start sharing" "50%,77%"; sleep 10; shot 3-sharing
-maestro --device "$UDID" hierarchy > check/tree-sharing.txt 2>&1
+tree sharing
 press "Stop sharing" "50%,63%"; sleep 5; shot 4-stopped
 
 xcrun simctl spawn "$UDID" launchctl list | grep -q app.kinly.family || problem "APP NOT RUNNING"
