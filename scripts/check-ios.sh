@@ -23,7 +23,7 @@ tree() { maestro --device "$UDID" hierarchy > "check/tree-$1.txt" 2>&1; echo "==
 # Taps a button by name. If it can't be found by name, reports that and taps
 # where it is on the screen, so the rest can still be checked.
 press() {
-  step "tapOn: \"$1.*\"" && return
+  step "tapOn: \".*$1.*\"" && return
   problem "NOT FOUND BY NAME: $1"
   step "tapOn: {point: \"$2\"}" || problem "COULD NOT TAP: $1"
 }
@@ -34,9 +34,14 @@ step 'tapOn: "More.*"' && step 'tapOn: "Meal.*"' && sleep 3; shot 1b-meals; tree
 flow .maestro/ios.yaml || problem "COULD NOT OPEN THE MAP"
 sleep 15; shot 2-map
 tree map
-press "Start sharing" "50%,77%"; sleep 10; shot 3-sharing
+# Do buttons below the map respond at all?
+press "8 hours" "37%,63%"; sleep 2; shot 3-chip
+press "Start sharing" "50%,77%"; sleep 3; shot 4-sharing; sleep 12; shot 5-sharing-later
 tree sharing
-press "Stop sharing" "50%,63%"; sleep 5; shot 4-stopped
+grep -q "Stop sharing" check/tree-sharing.txt || problem "SHARING DID NOT START"
+press "Stop sharing" "50%,63%"; sleep 5; shot 6-stopped
+tree stopped
+grep -q "Start sharing" check/tree-stopped.txt || problem "SHARING DID NOT STOP"
 
 xcrun simctl spawn "$UDID" launchctl list | grep -q app.kinly.family || problem "APP NOT RUNNING"
 for f in $(ls ~/Library/Logs/DiagnosticReports/Kinly*.ips 2>/dev/null); do cp "$f" check/crash.txt; problem "CRASHED"; done
