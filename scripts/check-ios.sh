@@ -3,7 +3,7 @@
 # ./check, and fails if a step doesn't work or the app crashed.
 set -uo pipefail
 mkdir -p check
-: > check/result.txt
+: > check/result.txt; : > check/steps.txt
 APP=$(ls -d build/Build/Products/Release-iphonesimulator/*.app | head -1)
 UDID=$(xcrun simctl list devices available -j | python3 -c "
 import json,sys
@@ -13,10 +13,29 @@ xcrun simctl boot "$UDID"; xcrun simctl bootstatus "$UDID" -b
 xcrun simctl install "$UDID" "$APP" || { echo "INSTALL FAILED" >> check/result.txt; exit 1; }
 xcrun simctl location "$UDID" set 53.8008,-1.5491
 fail=0
-maestro --device "$UDID" test .maestro/ios.yaml 2>&1 | tee check/steps.txt || { echo "A STEP FAILED" >> check/result.txt; fail=1; }
-xcrun simctl io "$UDID" screenshot check/6-end.png
-xcrun simctl spawn "$UDID" launchctl list | grep -q app.kinly.family || { echo "APP NOT RUNNING" >> check/result.txt; fail=1; }
-for f in $(ls ~/Library/Logs/DiagnosticReports/Kinly*.ips 2>/dev/null); do cp "$f" check/crash.txt; echo "CRASHED" >> check/result.txt; fail=1; done
+problem() { echo "$1" | tee -a check/result.txt; fail=1; }
+shot() { xcrun simctl io "$UDID" screenshot "check/$1.png" >/dev/null 2>&1; }
+flow() { maestro --device "$UDID" test "$1" 2>&1 | tee -a check/steps.txt; }
+# Runs one Maestro step on the app as it stands, without reopening it.
+step() { printf 'appId: app.kinly.family\n---\n- %s\n' "$1" > step.yaml; flow step.yaml; }
+# Taps a button by name. If it can't be found by name, reports that and taps
+# where it is on the screen, so the rest can still be checked.
+press() {
+  step "tapOn: \"$1.*\"" && return
+  problem "NOT FOUND BY NAME: $1"
+  step "tapOn: {point: \"$2\"}" || problem "COULD NOT TAP: $1"
+}
+
+xcrun simctl launch "$UDID" app.kinly.family; sleep 10; shot 1-today
+flow .maestro/ios.yaml || problem "COULD NOT OPEN THE MAP"
+sleep 15; shot 2-map
+maestro --device "$UDID" hierarchy > check/tree-map.txt 2>&1
+press "Start sharing" "50%,77%"; sleep 10; shot 3-sharing
+maestro --device "$UDID" hierarchy > check/tree-sharing.txt 2>&1
+press "Stop sharing" "50%,63%"; sleep 5; shot 4-stopped
+
+xcrun simctl spawn "$UDID" launchctl list | grep -q app.kinly.family || problem "APP NOT RUNNING"
+for f in $(ls ~/Library/Logs/DiagnosticReports/Kinly*.ips 2>/dev/null); do cp "$f" check/crash.txt; problem "CRASHED"; done
 [ $fail = 0 ] && echo "OK" >> check/result.txt
 cat check/result.txt
 exit $fail
