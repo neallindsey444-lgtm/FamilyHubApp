@@ -207,6 +207,8 @@ export function Button({
       onPress={onPress}
       disabled={disabled}
       accessibilityRole="button"
+      // Without this, iPhone puts the icon's symbol in the button's name.
+      accessibilityLabel={label}
       accessibilityState={{ disabled }}
       style={({ pressed }) => [
         styles.button,

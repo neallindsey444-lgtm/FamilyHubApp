@@ -1,13 +1,89 @@
-# Opens the demo and goes to the live map. scripts/check-ios.sh does the rest.
+# Goes through the demo in one sitting: the meal planner, then starting and
+# stopping sharing on the live map three times. A press that has to be repeated
+# shows up as "PRESSED AGAIN" in steps.txt. Written out in full so each is visible.
 appId: app.kinly.family
 ---
 - launchApp:
     permissions:
       location: always
       notifications: allow
-- extendedWaitUntil:
-    visible: Today.*
-    timeout: 60000
-- tapOn: More.*
-- waitForAnimationToEnd
-- tapOn: Live map.*
+- extendedWaitUntil: {visible: "Today.*", timeout: 60000}
+- takeScreenshot: s1-today
+- tapOn: "More.*"
+- extendedWaitUntil: {visible: "Meal planner", timeout: 15000, optional: true}
+- runFlow:
+    when: {notVisible: "Meal planner"}
+    commands:
+      - tapOn: {text: "More.*", label: "PRESSED AGAIN More.*"}
+- extendedWaitUntil: {visible: "Meal planner", timeout: 30000}
+- tapOn: "Meal planner"
+- extendedWaitUntil: {visible: "Previous week", timeout: 15000, optional: true}
+- runFlow:
+    when: {notVisible: "Previous week"}
+    commands:
+      - tapOn: {text: "Meal planner", label: "PRESSED AGAIN Meal planner"}
+- extendedWaitUntil: {visible: "Previous week", timeout: 30000}
+- takeScreenshot: s2-meals
+- tapOn: "Back to More"
+- extendedWaitUntil: {visible: "Live map", timeout: 15000, optional: true}
+- runFlow:
+    when: {notVisible: "Live map"}
+    commands:
+      - tapOn: {text: "Back to More", label: "PRESSED AGAIN Back to More"}
+- extendedWaitUntil: {visible: "Live map", timeout: 30000}
+- tapOn: "Live map"
+- extendedWaitUntil: {visible: "Start sharing", timeout: 15000, optional: true}
+- runFlow:
+    when: {notVisible: "Start sharing"}
+    commands:
+      - tapOn: {text: "Live map", label: "PRESSED AGAIN Live map"}
+- extendedWaitUntil: {visible: "Start sharing", timeout: 30000}
+- takeScreenshot: s3-map
+- tapOn: "Start sharing"
+- extendedWaitUntil: {visible: "Stop sharing", timeout: 15000, optional: true}
+- runFlow:
+    when: {notVisible: "Stop sharing"}
+    commands:
+      - tapOn: {text: "Start sharing", label: "PRESSED AGAIN Start sharing"}
+- extendedWaitUntil: {visible: "Stop sharing", timeout: 30000}
+- takeScreenshot: s4-sharing-1
+- tapOn: "Stop sharing"
+- extendedWaitUntil: {visible: "Start sharing", timeout: 15000, optional: true}
+- runFlow:
+    when: {notVisible: "Start sharing"}
+    commands:
+      - tapOn: {text: "Stop sharing", label: "PRESSED AGAIN Stop sharing"}
+- extendedWaitUntil: {visible: "Start sharing", timeout: 30000}
+- takeScreenshot: s5-stopped-1
+- tapOn: "Start sharing"
+- extendedWaitUntil: {visible: "Stop sharing", timeout: 15000, optional: true}
+- runFlow:
+    when: {notVisible: "Stop sharing"}
+    commands:
+      - tapOn: {text: "Start sharing", label: "PRESSED AGAIN Start sharing"}
+- extendedWaitUntil: {visible: "Stop sharing", timeout: 30000}
+- takeScreenshot: s4-sharing-2
+- tapOn: "Stop sharing"
+- extendedWaitUntil: {visible: "Start sharing", timeout: 15000, optional: true}
+- runFlow:
+    when: {notVisible: "Start sharing"}
+    commands:
+      - tapOn: {text: "Stop sharing", label: "PRESSED AGAIN Stop sharing"}
+- extendedWaitUntil: {visible: "Start sharing", timeout: 30000}
+- takeScreenshot: s5-stopped-2
+- tapOn: "Start sharing"
+- extendedWaitUntil: {visible: "Stop sharing", timeout: 15000, optional: true}
+- runFlow:
+    when: {notVisible: "Stop sharing"}
+    commands:
+      - tapOn: {text: "Start sharing", label: "PRESSED AGAIN Start sharing"}
+- extendedWaitUntil: {visible: "Stop sharing", timeout: 30000}
+- takeScreenshot: s4-sharing-3
+- tapOn: "Stop sharing"
+- extendedWaitUntil: {visible: "Start sharing", timeout: 15000, optional: true}
+- runFlow:
+    when: {notVisible: "Start sharing"}
+    commands:
+      - tapOn: {text: "Stop sharing", label: "PRESSED AGAIN Stop sharing"}
+- extendedWaitUntil: {visible: "Start sharing", timeout: 30000}
+- takeScreenshot: s5-stopped-3

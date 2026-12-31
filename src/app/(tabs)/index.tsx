@@ -110,7 +110,7 @@ export default function Today() {
             );
           })}
           {toApprove.length ? (
-            <Card onPress={() => router.push('/jobs')} style={{ flexDirection: 'row', gap: 12, alignItems: 'center' }}>
+            <Card onPress={() => router.push('/jobs')} accessibilityLabel={`${toApprove.length} job${toApprove.length === 1 ? '' : 's'} waiting for your check`} style={{ flexDirection: 'row', gap: 12, alignItems: 'center' }}>
               <Ionicons name="checkmark-done-circle-outline" size={30} color={p.warn} />
               <Txt variant="bodyStrong" style={{ flex: 1 }}>
                 {toApprove.length} job{toApprove.length === 1 ? '' : 's'} waiting for your check
