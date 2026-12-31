@@ -41,7 +41,7 @@ sleep 12; shot 4-sharing
 tap "Stop sharing" || fail=1; sleep 5; shot 5-stopped
 adb logcat -d -s AndroidRuntime:E ReactNativeJS:V Mbgl:W MapLibre:W > check/log.txt
 if ! adb shell pidof $PKG >/dev/null; then echo "APP NOT RUNNING" >> check/result.txt; fail=1; fi
-if adb logcat -d -b events -s am_anr | grep -q "$PKG"; then echo "KINLY FROZE" >> check/result.txt; fail=1; fi
+if adb logcat -d -b events -s am_anr | grep "$PKG" >/dev/null; then echo "KINLY FROZE" >> check/result.txt; fail=1; fi
 if grep -q "FATAL EXCEPTION" check/log.txt; then echo "CRASHED" >> check/result.txt; fail=1; fi
 [ $fail = 0 ] && echo "OK" >> check/result.txt
 cat check/result.txt
