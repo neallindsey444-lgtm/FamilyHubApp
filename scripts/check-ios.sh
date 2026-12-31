@@ -21,7 +21,9 @@ maestro --device "$UDID" hierarchy > check/tree-end.txt 2>&1
 find . ~/.maestro -name 's[0-9]-*.png' -newer started -not -path './check/*' -not -path './node_modules/*' -exec cp {} check/ \; 2>/dev/null
 grep "PRESSED AGAIN" check/steps.txt | grep -c COMPLETED | sed 's/^/Presses repeated: /' >> check/result.txt
 
-xcrun simctl spawn "$UDID" launchctl list | grep -q app.kinly.family || problem "APP NOT RUNNING"
+# Saved first: "grep -q" on a live list stops it early, which looks like a failure.
+xcrun simctl spawn "$UDID" launchctl list > running.txt
+grep -q app.kinly.family running.txt || problem "APP NOT RUNNING"
 for f in $(ls ~/Library/Logs/DiagnosticReports/Kinly*.ips 2>/dev/null); do cp "$f" check/crash.txt; problem "CRASHED"; done
 [ $fail = 0 ] && echo "OK" >> check/result.txt
 cat check/result.txt
